@@ -1,0 +1,7 @@
+{
+  "name": "com.divinedragon.gamecode",
+  "displayName": "Divine Game Code",
+  "version": "1.0.0",
+  "unity": "2020.3",
+  "description": "Decompiled Fire Emblem Engage game code (App/Bridge and friends) as a referenceable assembly for the Divine Dragon suite."
+}
