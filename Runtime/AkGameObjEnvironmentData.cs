@@ -1,21 +1,7 @@
+// No-op stand-in generated from the decomp. The viewer does not use the game's rendering customizations, so members do nothing or return default.
 using System.Collections.Generic;
 using UnityEngine;
 
 public class AkGameObjEnvironmentData
 {
-	private readonly List<AkEnvironment> activeEnvironments;
-
-	private readonly List<AkEnvironment> activeEnvironmentsFromPortals;
-
-	private readonly List<AkEnvironmentPortal> activePortals;
-
-	private readonly AkAuxSendArray auxSendValues;
-
-	private Vector3 lastPosition;
-
-	private bool hasEnvironmentListChanged;
-
-	private bool hasActivePortalListChanged;
-
-	private bool hasSentZero;
 }

@@ -1,10 +1,6 @@
+// No-op stand-in generated from the decomp. The viewer does not use the game's rendering customizations, so members do nothing or return default.
 using UnityEngine;
 
 public class AkGameObjPositionData
 {
-	public Vector3 forward;
-
-	public Vector3 position;
-
-	public Vector3 up;
 }

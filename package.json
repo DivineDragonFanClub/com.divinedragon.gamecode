@@ -1,7 +1,14 @@
 {
   "name": "com.divinedragon.gamecode",
   "displayName": "Divine Game Code",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "unity": "2020.3",
-  "description": "Decompiled Fire Emblem Engage game code (App/Bridge and friends) as a referenceable assembly for the Divine Dragon suite."
+  "description": "Decompiled Fire Emblem Engage game code for the Divine Dragon viewers: Combat, the character viewer and the data/engine classes they use, with decompiler fixes checked against the binary. Trimmed to what the viewers run; systems they never use are cut or reduced to no-op stubs. Editor-only adaptations are behind UNITY_EDITOR. The viewers live in com.divinedragon.viewers.",
+  "dependencies": {
+    "com.unity.cinemachine": "2.7.9",
+    "com.unity.timeline": "1.4.8",
+    "com.unity.textmeshpro": "3.0.6",
+    "com.unity.addressables": "1.18.19",
+    "com.unity.render-pipelines.universal": "10.6.0"
+  }
 }

@@ -1,9 +1,8 @@
+// No-op stand-in generated from the decomp. The viewer does not use the game's rendering customizations, so members do nothing or return default.
 using System;
 using System.Collections.Generic;
 using AK.Wwise;
 using UnityEngine;
-using static AkDragDropTriggerHandler;
-using static AkTriggerHandler;
 
 public class AkEvent : AkDragDropTriggerHandler
 {
@@ -13,7 +12,9 @@ public class AkEvent : AkDragDropTriggerHandler
 		public CallbackFlags Flags;
 		public string FunctionName;
 		public GameObject GameObject;
-	}
+		public CallbackData()
+{}	}
+
 	public AkActionOnEventType actionOnEventType;
 	public AkCurveInterpolation curveInterpolation;
 	public bool enableActionOnEvent;
@@ -21,13 +22,28 @@ public class AkEvent : AkDragDropTriggerHandler
 	public bool useCallbacks;
 	public List<CallbackData> Callbacks;
 	public uint playingId;
-	public UnityEngine.Object soundEmitterObject;
+	public GameObject soundEmitterObject;
 	public float transitionDuration;
 	private AkEventCallbackMsg EventCallbackMsg;
-	public int eventIdInternal;
-	public byte[] valueGuidInternal;
-	public AkEventCallbackData m_callbackDataInternal;
-	private int eventID;
-	private byte[] valueGuid;
-	private AkEventCallbackData m_callbackData;
-}
+	[HideInInspector]
+	[SerializeField]
+	private int eventIdInternal;
+	[SerializeField]
+	[HideInInspector]
+	private byte[] valueGuidInternal;
+	[SerializeField]
+	[HideInInspector]
+	private AkEventCallbackData m_callbackDataInternal;
+	protected override BaseType WwiseType
+	{
+		get
+{return default;}}
+
+	protected override void Start()
+{}
+	private void Callback(object in_cookie, AkCallbackType in_type, AkCallbackInfo in_info)
+{}
+	public override void HandleEvent(GameObject in_gameObject)
+{}
+	public AkEvent()
+{}}

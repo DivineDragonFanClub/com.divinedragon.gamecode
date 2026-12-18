@@ -1,9 +1,13 @@
+using App;
 using UnityEngine;
 
 namespace Bridge
 {
-	public class Memo : MonoBehaviour
+	[DisallowMultipleComponent]
+	public class Memo : App.Memo
 	{
-		//Dummy class. Use different settings or provide .NET dll files for better decompilation output
+		public Memo()
+		{
+		}
 	}
 }

@@ -1,30 +1,27 @@
-using UnityEngine;
-
 namespace App
 {
-	public class InterpolatorFloat
+	public class InterpolatorFloat : Interpolator<float>
 	{
-		public enum CurveType // TypeDefIndex: 9182
+		public override float Value
 		{
-			Linear = 0,
-			Accel = 1,
-			Decel = 2,
-			AccelDecel = 3,
-			DecelAccel = 4,
-			LinearDecel = 5,
-			LinearAccel = 6,
-			DecelLinear = 7,
-			AccelLinear = 8
+			get
+			{
+				if (m_Time <= m_Tick)
+				{
+					return m_Next;
+				}
+
+				return Curve.Calc(m_Type, m_Prev, m_Next, m_Tick, m_Time, m_Num);
+			}
 		}
 
-		protected float m_Time; // 0x10
-		protected float m_Tick; // 0x14
-		protected CurveType m_Type; // 0x18
-		protected int m_Num; // 0x1C
-		protected bool m_IsFirst; // 0x20
-		protected bool m_IsDirty; // 0x21
+		public InterpolatorFloat(Curve.Type type = Curve.Type.Linear, int num = 0) : base(type, num)
+		{
+		}
 
-		protected float m_Prev; // 0x0
-		protected float m_Next; // 0x0
+		protected override bool IsEqual(float a, float b)
+		{
+			return a == b;
+		}
 	}
 }

@@ -4,63 +4,91 @@ using UnityEngine;
 
 namespace App
 {
-    [Serializable]
-    public abstract class MapTerrain: ScriptableObject {
+	[Serializable]
+	public abstract class MapTerrain : ScriptableObject
+	{
+		[Serializable]
+		public class LayerData
+		{
+			public byte X;
+			public byte Y;
+			public byte W;
+			public byte H;
+			public int Group;
+			public string Attr;
+			public LayerData()
+			{
+			}
+		}
 
-        [Serializable]
-        public class LayerData // TypeDefIndex: 14088
-        {
-            public byte X; // 0x10
-            public byte Y; // 0x11
-            public byte W; // 0x12
-            public byte H; // 0x13
-            public int Group; // 0x14
-            public string Attr; // 0x18
-        }
-        
-        // Namespace: 
-        [Serializable]
-        public class OverlapData // TypeDefIndex: 14089
-        {
-            public byte X; // 0x10
-            public byte Y; // 0x11
-            public string Attr; // 0x18
-        }
+		[Serializable]
+		public class OverlapData
+		{
+			public byte X;
+			public byte Y;
+			public string Attr;
+			public OverlapData()
+			{
+			}
+		}
 
+		public const string Root = "GameData/Terrains/";
+		[HideInInspector]
+		[SerializeField]
+		public int m_X;
+		[SerializeField]
+		[HideInInspector]
+		public int m_Z;
+		[HideInInspector]
+		[SerializeField]
+		public int m_Width;
+		[SerializeField]
+		[HideInInspector]
+		public int m_Height;
+		[SerializeField]
+		public List<LayerData> m_Layers;
+		[SerializeField]
+		public List<OverlapData> m_Overlaps;
+		[SerializeField]
+		public string[] m_Terrains;
 
-        //[HideInInspector] // RVA: 0x18B120 Offset: 0x18B221 VA: 0x18B120
-        [SerializeField] // RVA: 0x18B120 Offset: 0x18B221 VA: 0x18B120
-        public int m_X; // 0x18
-        [SerializeField] // RVA: 0x18B160 Offset: 0x18B261 VA: 0x18B160
-        //[HideInInspector] // RVA: 0x18B160 Offset: 0x18B261 VA: 0x18B160
-        public int m_Z; // 0x1C
-        [Range(1, 100)] // RVA: 0x18B1A0 Offset: 0x18B2A1 VA: 0x18B1A0
-        //[HideInInspector] // RVA: 0x18B1A0 Offset: 0x18B2A1 VA: 0x18B1A0
-        [SerializeField] // RVA: 0x18B1A0 Offset: 0x18B2A1 VA: 0x18B1A0
-        public int m_Width; // 0x20
-        [SerializeField] // RVA: 0x18B200 Offset: 0x18B301 VA: 0x18B200
-        //[HideInInspector] // RVA: 0x18B200 Offset: 0x18B301 VA: 0x18B200
-        [Range(1, 100)] // RVA: 0x18B200 Offset: 0x18B301 VA: 0x18B200
-        public int m_Height; // 0x24
-        [SerializeField] // RVA: 0x18B260 Offset: 0x18B361 VA: 0x18B260
-        public List<LayerData> m_Layers; // 0x28
-        [SerializeField] // RVA: 0x18B270 Offset: 0x18B371 VA: 0x18B270
-        public List<OverlapData> m_Overlaps; // 0x30
-        [SerializeField] // RVA: 0x18B280 Offset: 0x18B381 VA: 0x18B280
-        public string[] m_Terrains; // 0x38
+		public string GetTid(int x, int z)
+		{
+			return m_Terrains[x + z * 32];
+		}
 
-        // RVA: 0x201BF10 Offset: 0x201C011 VA: 0x201BF10
-        public void SetTid(int x, int z, string tid) { }
-    
-        // RVA: 0x201BF90 Offset: 0x201C091 VA: 0x201BF90
-        public string GetTid(int x, int z) {
-            return "lol";
-        }
+		public MapTerrain()
+		{
+			m_Width = 32;
+			m_Height = 32;
+			m_Layers = new List<LayerData>();
+			m_Overlaps = new List<OverlapData>();
+			m_Terrains = new string[1024];
+			Clear("TID_無し");
+		}
 
-        // RVA: 0x201C110 Offset: 0x201C211 VA: 0x201C110
-        public void Clear(string tid) { }
-    
-        // RVA: 0x201C260 Offset: 0x201C361 VA: 0x201C260
-        public void UpdateMapImage() { }
-    }
+		public void Clear(string tid)
+		{
+			if (tid == null)
+			{
+				for (int z = 0; z < m_Height; z++)
+				{
+					for (int x = 0; x < m_Width; x++)
+					{
+						m_Terrains[z * 32 + x] = null;
+					}
+				}
+
+				return;
+			}
+
+			for (int z = 0; z < m_Height; z++)
+			{
+				for (int x = 0; x < m_Width; x++)
+				{
+					m_Terrains[z * 32 + x] = tid;
+				}
+			}
+		}
+	}
 }

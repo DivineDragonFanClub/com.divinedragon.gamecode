@@ -1,8 +1,9 @@
+// No-op stand-in generated from the decomp. The viewer does not use the game's rendering customizations, so members do nothing or return default.
 public enum AkActionOnEventType
 {
-	AkActionOnEventType_Stop = 0,
-	AkActionOnEventType_Pause = 1,
-	AkActionOnEventType_Resume = 2,
-	AkActionOnEventType_Break = 3,
-	AkActionOnEventType_ReleaseEnvelope = 4
+	AkActionOnEventType_Stop,
+	AkActionOnEventType_Pause,
+	AkActionOnEventType_Resume,
+	AkActionOnEventType_Break,
+	AkActionOnEventType_ReleaseEnvelope
 }

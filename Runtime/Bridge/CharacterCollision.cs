@@ -1,12 +1,13 @@
-using System.Collections;
-using System.Collections.Generic;
+using App;
 using UnityEngine;
 
-using App;
-
-namespace Bridge {
-    public class CharacterCollision : App.CharacterCollision
-    {
-
-    }
+namespace Bridge
+{
+	public class CharacterCollision : App.CharacterCollision
+	{
+		public CharacterCollision()
+		{
+			m_Color = Color.white;
+		}
+	}
 }

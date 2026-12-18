@@ -1,10 +1,6 @@
+// No-op stand-in generated from the decomp. The viewer does not use the game's rendering customizations, so members do nothing or return default.
 using UnityEngine;
 
 public class AkAmbientLargeModePositioner : MonoBehaviour
 {
-	public Vector3 Position;
-
-	public Vector3 Forward;
-
-	public Vector3 Up;
 }

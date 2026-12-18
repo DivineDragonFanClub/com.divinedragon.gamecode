@@ -1,19 +1,43 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace Combat
 {
-    [Serializable]
-    public class MagicSignalTrack
-    {
-        private string m_Title; // 0x10
-        private string m_Help; // 0x18
-        private bool m_IsSubBullet; // 0x20
-        public List<MagicSignal> Signals; // 0x28
+	[Serializable]
+	public sealed class MagicSignalTrack
+	{
+		private string m_Title;
+		private string m_Help;
+		private bool m_IsSubBullet;
+		public List<MagicSignal> Signals = new List<MagicSignal>();
+		public float EndTime { get; private set; }
 
-        // Properties
-        public float EndTime { get; set; }
-    }
+		public MagicSignalTrack(string title, string help, bool isSubBullet)
+		{
+			if (EndTime == 0f)
+			{
+				foreach (MagicSignal signal in Signals)
+				{
+					float time = signal.frame / 60f;
+					if (EndTime < time)
+					{
+						EndTime = time;
+					}
+				}
+			}
+		}
+
+		public MagicSignal Find(MagicCommand cmd)
+		{
+			foreach (MagicSignal signal in Signals)
+			{
+				if (signal.command == cmd)
+				{
+					return signal;
+				}
+			}
+
+			return null;
+		}
+	}
 }

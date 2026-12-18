@@ -1,9 +1,11 @@
-using UnityEngine;
+using App;
 
 namespace Bridge
 {
-	public class ColliderDrawer : MonoBehaviour
+	public class ColliderDrawer : App.ColliderDrawer
 	{
-		//Dummy class. Use different settings or provide .NET dll files for better decompilation output
+		public ColliderDrawer()
+		{
+		}
 	}
 }

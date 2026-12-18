@@ -1,0 +1,57 @@
+using System;
+
+namespace Combat
+{
+	[Flags]
+	public enum PreloadAnims : long
+	{
+		Attack1 = 1L,
+		Attack2 = 2L,
+		Attack3 = 4L,
+		Attack4 = 8L,
+		Attack5 = 0x10L,
+		AttackC = 0x20L,
+		AttackT = 0x40L,
+		DamageHigh = 0x80L,
+		DamageMidB = 0x100L,
+		DamageMidDU = 0x200L,
+		DamageMidUD = 0x400L,
+		DieB = 0x800L,
+		DieL = 0x1000L,
+		DieR = 0x2000L,
+		Dive = 0x4000L,
+		Engage1 = 0x8000L,
+		Engage2 = 0x10000L,
+		Engage3 = 0x20000L,
+		EvasionB = 0x40000L,
+		EvasionL = 0x80000L,
+		EvasionR = 0x100000L,
+		Guard = 0x200000L,
+		HoveringLoop = 0x400000L,
+		IdleDying = 0x800000L,
+		IdleNormal = 0x1000000L,
+		ParryL = 0x2000000L,
+		ParryR = 0x4000000L,
+		Ready = 0x8000000L,
+		RelaxLoop = 0x10000000L,
+		Repelled = 0x20000000L,
+		RunLoop = 0x40000000L,
+		RunStart = 0x80000000L,
+		Special1 = 0x100000000L,
+		Start = 0x200000000L,
+		Win = 0x400000000L,
+		WinLoop = 0x800000000L,
+		DieBLR = 0x3800L,
+		DamageMidBUD = 0x700L,
+		EvasionBLR = 0x1C0000L,
+		ParryLR = 0x6000000L,
+		Idle = 0x1800000L,
+		Run = 0xC0000000L,
+		Attack12345 = 0x1FL,
+		NeedRun = 0x7FL,
+		NeedReady = 0x63C3F80L,
+		GrandewDamage = 0x8203F80L,
+		IsFullLoadable = 0x4000000000000000L,
+		All = long.MaxValue
+	}
+}

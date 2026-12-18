@@ -2,29 +2,41 @@ using UnityEngine;
 
 namespace App
 {
-	public class InterpolatorVector3
+	public class InterpolatorVector3 : Interpolator<Vector3>
 	{
-		public enum CurveType // TypeDefIndex: 9182
+		public override Vector3 Value
 		{
-			Linear = 0,
-			Accel = 1,
-			Decel = 2,
-			AccelDecel = 3,
-			DecelAccel = 4,
-			LinearDecel = 5,
-			LinearAccel = 6,
-			DecelLinear = 7,
-			AccelLinear = 8
+			get
+			{
+				float x = m_Next.x;
+				if (m_Tick < m_Time)
+				{
+					x = Curve.Calc(m_Type, m_Prev.x, x, m_Tick, m_Time, m_Num);
+				}
+
+				float y = m_Next.y;
+				if (m_Tick < m_Time)
+				{
+					y = Curve.Calc(m_Type, m_Prev.y, y, m_Tick, m_Time, m_Num);
+				}
+
+				float z = m_Next.z;
+				if (m_Tick < m_Time)
+				{
+					z = Curve.Calc(m_Type, m_Prev.z, z, m_Tick, m_Time, m_Num);
+				}
+
+				return new Vector3(x, y, z);
+			}
 		}
 
-		protected float m_Time; // 0x10
-		protected float m_Tick; // 0x14
-		protected CurveType m_Type; // 0x18
-		protected int m_Num; // 0x1C
-		protected bool m_IsFirst; // 0x20
-		protected bool m_IsDirty; // 0x21
+		public InterpolatorVector3(Curve.Type type = Curve.Type.Linear, int num = 0) : base(type, num)
+		{
+		}
 
-		protected Vector3 m_Prev; // 0x0
-		protected Vector3 m_Next; // 0x0
+		protected override bool IsEqual(Vector3 a, Vector3 b)
+		{
+			return a == b;
+		}
 	}
 }

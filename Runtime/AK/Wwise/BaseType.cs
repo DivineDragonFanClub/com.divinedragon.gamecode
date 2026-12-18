@@ -1,18 +1,22 @@
+// Signature-only stub generated from the decomp. Bodies are not part of the viewer path.
 using System;
 using UnityEngine;
 
 namespace AK.Wwise
 {
-	public class BaseType
+	[Serializable]
+	public abstract class BaseType
 	{
-		public int idInternal;
-		public byte[] valueGuidInternal;
-		public WwiseObjectReference WwiseObjectReference;
-		private WwiseObjectType WwiseObjectType;
-		private string Name;
-		private uint Id;
-		private static uint InvalidId;
-		private int ID;
-		private byte[] valueGuid;
-	}
+		[SerializeField]
+		[HideInInspector]
+		private int idInternal;
+		[HideInInspector]
+		[SerializeField]
+		private byte[] valueGuidInternal;
+		public abstract WwiseObjectReference ObjectReference { get; set; }
+		public abstract WwiseObjectType WwiseObjectType { get; }
+		public override string ToString()
+{throw null;}
+		protected BaseType()
+{}	}
 }

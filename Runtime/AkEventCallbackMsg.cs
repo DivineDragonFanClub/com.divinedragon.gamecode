@@ -1,15 +1,6 @@
+// No-op stand-in generated from the decomp. The viewer does not use the game's rendering customizations, so members do nothing or return default.
 using UnityEngine;
 
 public class AkEventCallbackMsg
 {
-
-	public AkCallbackInfo info;
-
-	public GameObject sender;
-
-	public AkCallbackType type;
-
-	public AkEventCallbackMsg()
-	{
-	}
 }

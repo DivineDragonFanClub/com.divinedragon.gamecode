@@ -1,4 +1,4 @@
-﻿
+
 using UnityEngine;
 using Combat;
 using App;
@@ -20,9 +20,4 @@ public class Magic_Bridge : MonoBehaviour
     public MagicSignalTrack Track打撃命中処理; // 0xB0
     private Transform _homeNode; // 0xB8
     private Transform _targetNode; // 0xC0
-    public Vector3 InitialStartPos { get; set; }
-    public Vector3 InitialEndPos { get; set; }
-    public Transform HomeNode { get; }
-    public Transform TargetNode { get; }
-   public Vector3 TargetPosition { get; }
 }
