@@ -480,7 +480,11 @@ namespace App
 
 		private void Start()
 		{
-			if (CanDitherAlpha())
+			if (CanDitherAlpha()
+#if UNITY_EDITOR
+				&& Application.isPlaying
+#endif
+			)
 			{
 				m_DitherManager.Setup(gameObject);
 			}
