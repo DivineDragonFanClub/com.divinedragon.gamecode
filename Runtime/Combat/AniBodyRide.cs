@@ -24,7 +24,7 @@ namespace Combat
 
 			gameObject = go;
 			animator = go.GetComponent<Animator>();
-			if (animator != null && animator.runtimeAnimatorController != null && animator.runtimeAnimatorController.animationClips != null)
+			if (animator != null && (object)animator.runtimeAnimatorController != null && animator.runtimeAnimatorController.animationClips != null)
 			{
 				List<AnimationClip> list = new List<AnimationClip>();
 				list.AddRange(animator.runtimeAnimatorController.animationClips);

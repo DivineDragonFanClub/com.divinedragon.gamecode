@@ -234,18 +234,19 @@ namespace Combat
 
 		protected override void BuildHierarchy()
 		{
-			Timer timer = new Timer("BuildHierarchy");
-			m_CachedRenderers.Clear();
-			BuildBaseHierarchy();
-			AttachHeadHairAndWeapons();
-			if (Ride)
+			using (Timer timer = new Timer("BuildHierarchy"))
 			{
-				AttachRidress();
-			}
+				m_CachedRenderers.Clear();
+				BuildBaseHierarchy();
+				AttachHeadHairAndWeapons();
+				if (Ride)
+				{
+					AttachRidress();
+				}
 
-			AttachDress();
-			Others();
-			timer.Dispose();
+				AttachDress();
+				Others();
+			}
 		}
 
 		private void BuildBaseHierarchy()
@@ -372,7 +373,7 @@ namespace Combat
 			Hair = Appearance[3].InstanceAsGo;
 			Left = Appearance[6].InstanceAsGo;
 			Right = Appearance[7].InstanceAsGo;
-			WeaponName = Right ? Right.name : null;
+			WeaponName = (Right ? Right : Left)?.name;
 			Transform headLoc = Kaneko.FindInChildren(transform, "c_head_loc");
 			if (Head)
 			{
@@ -627,7 +628,7 @@ namespace Combat
 				MakeCachedRenderersList();
 			}
 
-			int layer = value ? Layer.Shift.Character : Layer.Shift.Invisible;
+			int layer = value ? Layer.Shift.Renderer : Layer.Shift.Invisible;
 			foreach (UnityEngine.Renderer renderer in m_CachedRenderers)
 			{
 				if (renderer)

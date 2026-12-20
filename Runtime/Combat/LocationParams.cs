@@ -48,7 +48,7 @@ namespace Combat
 		public float[] EmblemPos;
 		public float FlyWinThreshold;
 		public bool LookCenter;
-		private static GameParam.Holder s_RefletDegree = new GameParam.Holder("ユニット詳細_ルフレ角度");
+		private static GameParam.Holder s_RefletDegree = new GameParam.Holder("ユニット詳細:ルフレ角度");
 		private void Awake()
 		{
 			Instance = this;
@@ -78,7 +78,7 @@ namespace Combat
 
 		public static void LocateEmblem(Character master, Character emblem, Vector3 masterPos, Vector3 masterDir, LocateStyle style)
 		{
-			if ((int)style < 0 || Instance == null)
+			if (Instance == null || (int)style < 0)
 			{
 				if (style != LocateStyle.Engage)
 				{
@@ -111,12 +111,12 @@ namespace Combat
 					}
 				}
 
-				forward = Vector3.Normalize(forward);
+				forward.Normalize();
 				angle = Side.IsPlayerSide(master.Side) ? -values.Item1 : values.Item1;
 			}
 			else
 			{
-				forward = Vector3.Normalize(forward);
+				forward.Normalize();
 				angle = values.Item1;
 				if (style != LocateStyle.EngageAtk)
 				{
@@ -137,7 +137,7 @@ namespace Combat
 			}
 
 			int mask = Layer.Mask.Objects | Layer.Mask.Border;
-			Vector3 checkPos = new Vector3(up.x * 1.5f + masterPos.x + offsetX, up.y * 1.5f + masterPos.y + offsetY, up.z * 1.5f + masterPos.z + offsetZ);
+			Vector3 checkPos = new Vector3(masterPos.x + offsetX + up.x * 1.5f, masterPos.y + offsetY + up.y * 1.5f, masterPos.z + offsetZ + up.z * 1.5f);
 			if (Physics.CheckSphere(checkPos, radius, mask))
 			{
 				Vector3 flipped = Quaternion.Euler(0f, -angle, 0f) * forward;
@@ -146,7 +146,7 @@ namespace Combat
 				float flippedY = values.Item2 * flipped.y + values.Item3 * up.y;
 				float flippedZ = values.Item2 * flipped.z + values.Item3 * up.z;
 				up = Vector3.up;
-				Vector3 flippedPos = new Vector3(up.x * 1.5f + masterPos.x + flippedX, up.y * 1.5f + masterPos.y + flippedY, up.z * 1.5f + masterPos.z + flippedZ);
+				Vector3 flippedPos = new Vector3(masterPos.x + flippedX + up.x * 1.5f, masterPos.y + flippedY + up.y * 1.5f, masterPos.z + flippedZ + up.z * 1.5f);
 				if (!Physics.CheckSphere(flippedPos, radius, mask))
 				{
 					offsetX = flippedX;

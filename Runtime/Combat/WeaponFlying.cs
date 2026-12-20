@@ -58,7 +58,7 @@ namespace Combat
 				{
 					if (!rigidbody.name.StartsWith("ShadowMesh"))
 					{
-						rigidbody.gameObject.layer = Layer.Shift.ArrowsAfterHit;
+						rigidbody.gameObject.layer = Layer.Shift.Character;
 					}
 				}
 			}
@@ -127,7 +127,7 @@ namespace Combat
 				float x = position.x - m_PrevPos.x;
 				float y = position.y - m_PrevPos.y;
 				float z = position.z - m_PrevPos.z;
-				if ((double)(x * x + y * y + z * z) > 0.0001)
+				if (x * x + y * y + z * z > 0.0001f)
 				{
 					Vector3 forward = default(Vector3);
 					forward.x = x;
@@ -140,7 +140,7 @@ namespace Combat
 			m_PrevPos = position;
 			m_TimeToHit -= Time.deltaTime;
 			m_Life -= Time.deltaTime;
-			if (!(m_Life > 0f))
+			if (m_Life <= 0f)
 			{
 				FadeoutTrailEffect();
 				Object.Destroy(base.gameObject);

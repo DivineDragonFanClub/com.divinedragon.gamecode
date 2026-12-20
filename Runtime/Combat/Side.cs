@@ -232,7 +232,7 @@ namespace Combat
 		public static Character ToEnemyChr(int i)
 		{
 			CombatWorld instance = CombatWorld.Instance;
-			if (instance == null)
+			if ((object)instance == null)
 			{
 				return null;
 			}
@@ -260,7 +260,7 @@ namespace Combat
 				instance = CombatWorld.Instance;
 			}
 
-			if (instance == null)
+			if ((object)instance == null)
 			{
 				return null;
 			}
@@ -276,7 +276,7 @@ namespace Combat
 			}
 
 			CombatWorld instance = CombatWorld.Instance;
-			if (instance == null)
+			if ((object)instance == null)
 			{
 				return null;
 			}
@@ -287,7 +287,7 @@ namespace Combat
 		public static Character ToEnemyGrandewChr(int i)
 		{
 			CombatWorld instance = CombatWorld.Instance;
-			if (instance == null)
+			if ((object)instance == null)
 			{
 				return null;
 			}

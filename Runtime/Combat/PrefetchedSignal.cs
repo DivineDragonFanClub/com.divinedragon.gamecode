@@ -130,15 +130,15 @@ namespace Combat
 			int dieFallIndex = Mathf.Clamp(index, 0, 1);
 			Vector3 position = t.position;
 			Vector3 start = position;
-			start.x = position.z;
-			start.z = position.x;
+			start.x = position.x;
+			start.z = position.z;
 			Vector3 end = t.TransformPoint(localDieFallPos[dieFallIndex]);
 			end.y += 1f;
 			float startY = position.y + 1f;
 			Vector3 distanceStart = new Vector3(start.x, startY, start.z);
 			float distance = Vector3.Distance(end, distanceStart);
 			Vector3 result;
-			if (0.3f <= distance)
+			if (!(distance < 0.3f))
 			{
 				Vector3 direction = (end - distanceStart).normalized;
 				start.y = startY;

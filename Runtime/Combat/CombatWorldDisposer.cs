@@ -35,5 +35,15 @@ namespace Combat
 				CompositeDisposable.Dispose();
 			}
 		}
+
+		public static void Shutdown()
+		{
+			if (CompositeDisposable != null)
+			{
+				CompositeDisposable.Dispose();
+			}
+
+			CompositeDisposable = null;
+		}
 	}
 }

@@ -236,7 +236,7 @@ namespace Combat
 			GameStatus[1].StarRushComboCount789 = 0;
 			foreach (Phase phase in PhaseArray)
 			{
-				if (phase.hitType.Any((Phase.HitType)4))
+				if (phase.detail.Any(Phase.Detail.Rush))
 				{
 					GameStatus[phase.AttackSide].StarRushComboCount789++;
 				}
@@ -395,16 +395,21 @@ namespace Combat
 				{
 					status.ImportEmpty();
 					Unit unit = GameStatus[Side.ToMaster(phase.AttackSide)].Unit;
+					string pid = "PID_ルフレ";
 					if (unit != null)
 					{
 						GodUnit god = unit.GodUnit;
 						if (god != null)
 						{
 							bool? isDark = god.IsDarkness || god.Data.Flag.Test(GodData.Flags.GaugeDarkness);
+							if (isDark == true)
+							{
+								pid = "PID_闇ルフレ";
+							}
 						}
 					}
 
-					PersonData person = StructData<PersonData>.Get("PID_ルフレ");
+					PersonData person = StructData<PersonData>.Get(pid);
 					string[] conditions = new string[]
 					{
 						"エンゲージ技"
@@ -456,7 +461,7 @@ namespace Combat
 
 				status.InitForViewer(side, appearance, engageStyle);
 				UnityEngine.Vector3 position = objTransform.position;
-				UnityEngine.Vector3 swapped = position;
+				UnityEngine.Vector3 swapped = new UnityEngine.Vector3(position.x, position.y, position.z);
 				FXZ worldPos = FXZEx.ToXHZ(swapped);
 				status.WorldPos = worldPos;
 				if ((uint)side > 1u)

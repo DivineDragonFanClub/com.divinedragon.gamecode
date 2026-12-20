@@ -8,20 +8,29 @@ namespace Combat
 	[DisallowMultipleComponent]
 	public class CameraControllerBehindLastBoss : BaseCameraController
 	{
+		[Header("キャラの中心からFollowへのベクトル (ボスの頭が高い時)")]
 		public Vector3 FollowVectorH;
+		[Header("キャラの中心からLookAtへのベクトル  (ボスの頭が高い時)")]
 		public Vector3 LookAtVectorH;
+		[Header("FOV  (ボスの頭が高い時)")]
 		public float FOVH;
+		[Header("キャラの中心からFollowへのベクトル (ボスの頭が低い時)")]
 		public Vector3 FollowVectorL;
+		[Header("キャラの中心からLookAtへのベクトル  (ボスの頭が低い時)")]
 		public Vector3 LookAtVectorL;
+		[Header("FOV  (ボスの頭が高い時)")]
 		public float FOVL;
 		public Vector3 FollowVectorD;
+		[Header("ボスの頭が上がりはじめたと判定する速度")]
 		public float SpeedThresholdUp;
+		[Header("ボスの頭が下がりはじめたと判定する速度")]
 		public float SpeedThresholdDown;
+		[Header("範囲攻撃のときのカメラ位置 (ボスの中心を基準とした座標)")]
 		public Vector3 FollowVectorMulti;
 		public Vector3 LookAtVectorMulti;
 		private bool m_IsHeadHigh;
-		private float[] m_HeadHight;
-		private float[] m_WorldTime;
+		private float[] m_HeadHight = new float[5];
+		private float[] m_WorldTime = new float[5];
 		private bool m_IsCharacterLoaded;
 		internal override (Vector3, Vector3) GetPositionInfo()
 		{
@@ -42,14 +51,8 @@ namespace Combat
 			FXZ fxz = forward;
 			Quaternion rotation = Quaternion.Euler(0f, 90f, 0f);
 			Vector3 rotated = rotation * (Vector3)fxz;
-			Vector3 normal = PosData.BattleNormalVector;
-			Vector3 up = Vector3.up;
-			Vector3 battle = PosData.BattleVector;
-			Vector3 follow = new Vector3(jointPos.x + FollowVectorMulti.x * normal.x + FollowVectorMulti.y * up.x + FollowVectorMulti.z * battle.x, jointPos.y + FollowVectorMulti.x * normal.y + FollowVectorMulti.y * up.y + FollowVectorMulti.z * battle.y, jointPos.z + FollowVectorMulti.x * normal.z + FollowVectorMulti.y * up.z + FollowVectorMulti.z * battle.z);
-			Vector3 normal2 = PosData.BattleNormalVector;
-			Vector3 battle2 = PosData.BattleVector;
-			Vector3 up2 = Vector3.up;
-			Vector3 lookAt = new Vector3(jointPos.x + LookAtVectorMulti.x * normal2.x + LookAtVectorMulti.y * up2.x + LookAtVectorMulti.z * battle2.x, jointPos.y + LookAtVectorMulti.x * normal2.y + LookAtVectorMulti.y * up2.y + LookAtVectorMulti.z * battle2.y, jointPos.z + LookAtVectorMulti.x * normal2.z + LookAtVectorMulti.y * up2.z + LookAtVectorMulti.z * battle2.z);
+			Vector3 follow = jointPos + GetCombatVector(FollowVectorMulti);
+			Vector3 lookAt = jointPos + GetCombatVector(LookAtVectorMulti);
 			return (follow, lookAt);
 		}
 
@@ -105,7 +108,7 @@ namespace Combat
 					bool check = true;
 					if (!m_IsHeadHigh)
 					{
-						if (speed <= SpeedThresholdUp)
+						if (!(speed > SpeedThresholdUp))
 						{
 							check = false;
 						}
@@ -131,9 +134,9 @@ namespace Combat
 				Vector3 normalD = PosData.BattleNormalVector;
 				Vector3 upD = Vector3.up;
 				Vector3 battleD = PosData.BattleVector;
-				y = y + FollowVectorD.x * normalD.y + FollowVectorD.y * upD.y + FollowVectorD.z * battleD.y;
-				x = x + FollowVectorD.x * normalD.x + FollowVectorD.y * upD.x + FollowVectorD.z * battleD.x;
-				z = z + FollowVectorD.x * normalD.z + FollowVectorD.y * upD.z + FollowVectorD.z * battleD.z;
+				y = y + (FollowVectorD.x * normalD.y + FollowVectorD.y * upD.y + FollowVectorD.z * battleD.y);
+				x = x + (FollowVectorD.x * normalD.x + FollowVectorD.y * upD.x + FollowVectorD.z * battleD.x);
+				z = z + (FollowVectorD.x * normalD.z + FollowVectorD.y * upD.z + FollowVectorD.z * battleD.z);
 			}
 
 			float followX;
@@ -147,15 +150,15 @@ namespace Combat
 				Vector3 normal = PosData.BattleNormalVector;
 				Vector3 up = Vector3.up;
 				Vector3 battle = PosData.BattleVector;
-				followX = x + FollowVectorL.x * normal.x + FollowVectorL.y * up.x + FollowVectorL.z * battle.x;
-				followY = y + FollowVectorL.x * normal.y + FollowVectorL.y * up.y + FollowVectorL.z * battle.y;
-				followZ = z + FollowVectorL.x * normal.z + FollowVectorL.y * up.z + FollowVectorL.z * battle.z;
+				followX = x + (FollowVectorL.x * normal.x + FollowVectorL.y * up.x + FollowVectorL.z * battle.x);
+				followY = y + (FollowVectorL.x * normal.y + FollowVectorL.y * up.y + FollowVectorL.z * battle.y);
+				followZ = z + (FollowVectorL.x * normal.z + FollowVectorL.y * up.z + FollowVectorL.z * battle.z);
 				Vector3 normal2 = PosData.BattleNormalVector;
 				Vector3 up2 = Vector3.up;
 				Vector3 battle2 = PosData.BattleVector;
-				lookX = x + LookAtVectorL.x * normal2.x + LookAtVectorL.y * up2.x + LookAtVectorL.z * battle2.x;
-				lookY = y + LookAtVectorL.x * normal2.y + LookAtVectorL.y * up2.y + LookAtVectorL.z * battle2.y;
-				lookZ = z + LookAtVectorL.x * normal2.z + LookAtVectorL.y * up2.z + LookAtVectorL.z * battle2.z;
+				lookX = x + (LookAtVectorL.x * normal2.x + LookAtVectorL.y * up2.x + LookAtVectorL.z * battle2.x);
+				lookY = y + (LookAtVectorL.x * normal2.y + LookAtVectorL.y * up2.y + LookAtVectorL.z * battle2.y);
+				lookZ = z + (LookAtVectorL.x * normal2.z + LookAtVectorL.y * up2.z + LookAtVectorL.z * battle2.z);
 				VCam.m_Lens.FieldOfView = Mathf.MoveTowards(VCam.m_Lens.FieldOfView, FOVL, 1f);
 				if (isFirstFrame)
 				{
@@ -167,15 +170,15 @@ namespace Combat
 				Vector3 normal = PosData.BattleNormalVector;
 				Vector3 up = Vector3.up;
 				Vector3 battle = PosData.BattleVector;
-				followX = x + FollowVectorH.x * normal.x + FollowVectorH.y * up.x + FollowVectorH.z * battle.x;
-				followY = y + FollowVectorH.x * normal.y + FollowVectorH.y * up.y + FollowVectorH.z * battle.y;
-				followZ = z + FollowVectorH.x * normal.z + FollowVectorH.y * up.z + FollowVectorH.z * battle.z;
+				followX = x + (FollowVectorH.x * normal.x + FollowVectorH.y * up.x + FollowVectorH.z * battle.x);
+				followY = y + (FollowVectorH.x * normal.y + FollowVectorH.y * up.y + FollowVectorH.z * battle.y);
+				followZ = z + (FollowVectorH.x * normal.z + FollowVectorH.y * up.z + FollowVectorH.z * battle.z);
 				Vector3 normal2 = PosData.BattleNormalVector;
 				Vector3 up2 = Vector3.up;
 				Vector3 battle2 = PosData.BattleVector;
-				lookX = x + LookAtVectorH.x * normal2.x + LookAtVectorH.y * up2.x + LookAtVectorH.z * battle2.x;
-				lookY = y + LookAtVectorH.x * normal2.y + LookAtVectorH.y * up2.y + LookAtVectorH.z * battle2.y;
-				lookZ = z + LookAtVectorH.x * normal2.z + LookAtVectorH.y * up2.z + LookAtVectorH.z * battle2.z;
+				lookX = x + (LookAtVectorH.x * normal2.x + LookAtVectorH.y * up2.x + LookAtVectorH.z * battle2.x);
+				lookY = y + (LookAtVectorH.x * normal2.y + LookAtVectorH.y * up2.y + LookAtVectorH.z * battle2.y);
+				lookZ = z + (LookAtVectorH.x * normal2.z + LookAtVectorH.y * up2.z + LookAtVectorH.z * battle2.z);
 				VCam.m_Lens.FieldOfView = Mathf.MoveTowards(VCam.m_Lens.FieldOfView, FOVH, 1f);
 			}
 
@@ -199,8 +202,6 @@ namespace Combat
 
 		public CameraControllerBehindLastBoss()
 		{
-			m_HeadHight = new float[5];
-			m_WorldTime = new float[5];
 		}
 	}
 }

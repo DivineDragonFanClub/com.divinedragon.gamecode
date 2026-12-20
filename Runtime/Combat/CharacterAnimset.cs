@@ -7,7 +7,7 @@ namespace Combat
 {
 	public sealed class CharacterAnimset : IDisposable
 	{
-		public PreloadAnims PreloadAnims { get; set; }
+		public PreloadAnims PreloadAnims { get; set; } = (Combat.PreloadAnims)long.MaxValue;
 
 		private AnimatorOverrideController BodyDAOC;
 		private AnimatorOverrideController RideDAOC;
@@ -102,7 +102,7 @@ namespace Combat
 			{
 				if (DamageHigh != null)
 				{
-					return !(DamageHigh.Name == "Anim_Sdp0AF_Mg1_c551_DamageHigh");
+					return !(DamageHigh.Name == "uAnim_Sdp0AF-Mg1_c551_DamageHigh");
 				}
 
 				return false;
@@ -568,8 +568,6 @@ namespace Combat
 
 		public CharacterAnimset(List<string> animsetNames, WeaponStyle weaponStyle)
 		{
-			// Lost initializer (ctor 0x7102B06400 sets it before Object..ctor): preload everything unless a sequence narrows it.
-			PreloadAnims = (Combat.PreloadAnims)long.MaxValue;
 			char myNML = weaponStyle.ToNML();
 			List<string> names = InsertNML(animsetNames, myNML);
 			foreach (string name in names)
@@ -1067,7 +1065,7 @@ namespace Combat
 						{
 							AnimAsset current = ride;
 							string rideName = current.Name;
-							current.Name = StrOpe.i + rideName.Substring(0, 18) + "_00" + rideName.Substring(21);
+							current.Name = StrOpe.i + rideName.Substring(0, 18) + "000" + rideName.Substring(21);
 						}
 
 						ride.LoadAsync();
@@ -1785,8 +1783,7 @@ namespace Combat
 
 		public int SelectRandomAttack12345(int lastHash = 0)
 		{
-			// Blob <PrivateImplementationDetails>.4719C034... read from global-metadata.dat (the decomp printed 1..5): Attack1..Attack5.
-			return SelectImpl(true, lastHash, new int[5] { 0x12fbdca6, -0x740d72e4, -0x30a4276, 0x62912829, 0x159618bf });
+			return SelectImpl(true, lastHash, new int[5] { 318495910, -1947038436, -51004022, 1653680169, 362158271 });
 		}
 
 		public int SelectInOrder(params int[] candidates)

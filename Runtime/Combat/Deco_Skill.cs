@@ -11,7 +11,10 @@ namespace Combat
 		public override string Name
 		{
 			get
-{return default;}		}
+			{
+				return "Skill";
+			}
+		}
 
 		public SkillStack.Packet Pair
 		{
@@ -105,18 +108,18 @@ namespace Combat
 					return;
 				}
 
-				if (from.transform.position.y <= 450f)
+				if (from.transform.position.y > 450f)
 				{
-					if (m_Pair.Data.IsShowHitCaption())
+					bool active = m_Pair.Data.IsShowActiveCaption();
+					bool hit = m_Pair.Data.IsShowHitCaption();
+					if (active || hit)
 					{
 						from.HUD.PushShowSkill(m_Pair.Data);
 					}
 				}
 				else
 				{
-					bool active = m_Pair.Data.IsShowActiveCaption();
-					bool hit = m_Pair.Data.IsShowHitCaption();
-					if (active || hit)
+					if (m_Pair.Data.IsShowHitCaption())
 					{
 						from.HUD.PushShowSkill(m_Pair.Data);
 					}

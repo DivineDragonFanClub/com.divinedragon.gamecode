@@ -49,16 +49,16 @@ namespace Combat
 		{
 			FXZ pos = CP.Pos2D;
 			float sqrDistance = FXZ.SqrDistance(pos, goal);
-			if (sqrDistance >= 0.64000005f)
+			if (!(sqrDistance < 0.64000005f))
 			{
 				if (!IsSkyLandCombat)
 				{
 					FXZ toGoal = FXZ.AtoB(pos, goal);
 					FXZ dir = CP.Dir2D;
 					float dot = FXZ.Dot(toGoal, dir);
-					if (dot <= 0.71f)
+					if (!(dot > 0.71f))
 					{
-						if (sqrDistance <= 16f)
+						if (!(sqrDistance > 16f))
 						{
 							CP.Turn.TurnToDir(CP.DirToEnemy2D);
 							float duration = CP.Prefetched[0x7a0e730a].BackwardCancel(0f);
@@ -68,7 +68,7 @@ namespace Combat
 							return 0f - duration;
 						}
 					}
-					else if (sqrDistance <= 36f)
+					else if (!(sqrDistance > 36f))
 					{
 						CP.Turn.TurnToDir(toGoal);
 						CP.Move.RunTo(goal);
@@ -150,7 +150,8 @@ namespace Combat
 		{
 			FXZ masterPos = ghr.Master.Pos2D;
 			Vector3 playEnd = ghr.Enemy.PlayEndWorldPos;
-			Vector3 goal = ghr.Enemy.ToXHZ(playEnd);
+			Vector3 playEndXHZ = ghr.Enemy.ToXHZ(playEnd);
+			Vector3 goal = new Vector3(playEnd.x, playEndXHZ.y, playEnd.z);
 			Vector3 start = ghr.Enemy.transform.position;
 			Vector3 clamped = CharacterJump.ClampToBorder(start, goal, false);
 			FXZ enpos = clamped;

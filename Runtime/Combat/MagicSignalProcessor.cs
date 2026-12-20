@@ -10,7 +10,7 @@ namespace Combat
 		private MagicFlying m_FlyingObject;
 		private CharacterNodeConstraint m_CachedNodeConstraint;
 		private Phase m_Phase;
-		private float m_DecayTime;
+		private float m_DecayTime = -1f;
 		private bool m_IsFocusEnemyPassed;
 		private bool m_bReached;
 		public Magic Magic { get; private set; }
@@ -26,8 +26,8 @@ namespace Combat
 		private MagicSignalTimeline TL衝突時処理;
 		private MagicSignalTimeline TL自然消滅処理;
 		private MagicSignalTimeline TL打撃命中処理;
-		private List<GameObject> m_ManagedObjects;
-		private List<GameObject> m_DeletedObjects;
+		private List<GameObject> m_ManagedObjects = new List<GameObject>(8);
+		private List<GameObject> m_DeletedObjects = new List<GameObject>(8);
 		private int m_KnockoffAttackHash;
 		public void OnEnterAttack(Character owner, Magic catalog, float worldHitTime)
 		{
@@ -486,7 +486,7 @@ namespace Combat
 					if (!(handle == null))
 					{
 						float time = ev.floatParameter;
-						if (0f <= time)
+						if (!(time < 0f))
 						{
 							if (time == 0f)
 							{
@@ -574,7 +574,7 @@ namespace Combat
 		{
 			Character enemy = CP.Enemy;
 			Vector3 direction = enemy.transform.TransformDirection(enemy.PlayingStore.LocalHitDir);
-			if (0.01f <= direction.z * direction.z + direction.x * direction.x + direction.y * direction.y)
+			if (!(direction.z * direction.z + direction.x * direction.x + direction.y * direction.y < 0.01f))
 			{
 				m_FlyingObject.ChangeStartEndPos(m_FlyingObject.transform.position, direction + direction + m_FlyingObject.transform.position);
 			}
@@ -649,9 +649,6 @@ namespace Combat
 
 		public MagicSignalProcessor()
 		{
-			m_DecayTime = -1f;
-			m_ManagedObjects = new List<GameObject>(8);
-			m_DeletedObjects = new List<GameObject>(8);
 		}
 	}
 }

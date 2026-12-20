@@ -7,22 +7,52 @@ namespace Combat
 	[Serializable]
 	public sealed class ProportionParameters
 	{
+		[Tooltip("1.全身のスケール")]
+		[Range(0.5f, 1.5f)]
 		public float ScaleAll;
+		[Tooltip("2.頭部のスケール")]
+		[Range(0.5f, 1.5f)]
 		public float ScaleHead;
+		[Tooltip("3.首のスケール")]
+		[Range(0.5f, 1.5f)]
 		public float ScaleNeck;
+		[Range(0.5f, 1.5f)]
+		[Tooltip("4.上半身のスケール")]
 		public float ScaleTorso;
+		[Tooltip("5.肩のスケール")]
+		[Range(0.5f, 1.5f)]
 		public float ScaleShoulders;
+		[Tooltip("6.両腕のスケール")]
+		[Range(0.5f, 1.5f)]
 		public float ScaleArms;
+		[Tooltip("7.手首から先のスケール")]
+		[Range(0.5f, 1.5f)]
 		public float ScaleHands;
+		[Tooltip("8.両脚のスケール")]
+		[Range(0.5f, 1.5f)]
 		public float ScaleLegs;
+		[Tooltip("9.足首から先のスケール")]
+		[Range(0.5f, 1.5f)]
 		public float ScaleFeet;
+		[Range(0.5f, 1.5f)]
+		[Tooltip("10.両腕の太さ")]
 		public float VolumeArms;
+		[Tooltip("11.両脚の太さ")]
+		[Range(0.5f, 1.5f)]
 		public float VolumeLegs;
+		[Range(0.5f, 3f)]
+		[Tooltip("12.両胸の大きさ")]
 		public float VolumeBust;
+		[Range(0.5f, 1.5f)]
+		[Tooltip("13.腹部の筋肉")]
 		public float VolumeAbdomen;
+		[Tooltip("14.上半身の筋肉")]
+		[Range(0.5f, 1.5f)]
 		public float VolumeTorso;
-		public float HipJointHeight;
-		public float AnkleHeight;
+		[Tooltip("股関節高さ")]
+		public float HipJointHeight = 0.91f;
+		[Tooltip("足首高さ")]
+		public float AnkleHeight = 0.1f;
 		private Transform[] targetNodes;
 		private Vector3[] proportionScales;
 		private int writeCount;

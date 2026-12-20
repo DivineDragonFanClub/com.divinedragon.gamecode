@@ -6,6 +6,9 @@ using UnityEngine;
 
 namespace Combat
 {
+	[RequireComponent(typeof(CharacterProportion))]
+	[RequireComponent(typeof(CharacterJoint))]
+	[RequireComponent(typeof(CharacterBuilder))]
 	[DisallowMultipleComponent]
 	public sealed class Character : MonoBehaviour
 	{
@@ -17,15 +20,15 @@ namespace Combat
 		private CharacterObservable _observable;
 		public CharacterIdleSMB IdleSMB { get; set; }
 
-		public FSM FSM;
+		public FSM FSM = new FSM();
 		private GrandewBrain m_Brain;
 		private CharacterGameStatus _gs;
 		public bool IsSetupDone { get; private set; }
 
 		private LookAtIK _headLookAtIK;
 		private LookAtIK _bodyLookAtIK;
-		private int m_EnemySide;
-		public float GroundLevel { get; set; }
+		private int m_EnemySide = -1;
+		public float GroundLevel { get; set; } = -100f;
 		public Vector3 WorldHitDir { get; set; }
 
 		private FXZ rushDir;
@@ -314,8 +317,7 @@ namespace Combat
 			get
 			{
 				UnityEngine.Vector3 position = transform.position;
-				UnityEngine.Vector3 swapped = position;
-				UnityEngine.Vector3 xhz = FXZEx.ToXHZ(swapped);
+				UnityEngine.Vector3 xhz = FXZEx.ToXHZ(position);
 				return new UnityEngine.Vector3(xhz.x, UnityEngine.Mathf.Max(xhz.y, GroundLevel), xhz.z);
 			}
 		}
@@ -1007,7 +1009,7 @@ namespace Combat
 					CombatStyle style = record.CombatStyle;
 					if (Side != Phase.DamageSide || !style.Any((CombatStyle)0x1000000))
 					{
-						if (!record.GameStatus[Combat.Side.ToMaster(Side)].IsValid() || ChainId != -1)
+						if (!record.GameStatusDragonize[Combat.Side.ToMaster(Side)].IsValid() || ChainId != -1)
 						{
 							if (!style.Any((CombatStyle)0x10000000))
 							{
@@ -1406,7 +1408,7 @@ namespace Combat
 		public void PlayIdleNormalInstant()
 		{
 			SetAnimatorParameter(Hash.Dying, 0f);
-			PlayFacial(Hash.FacialNormal);
+			PlayFacial(Hash.FacialNormal, 0f);
 			AnimatorStateInfo stateInfo = GetAnimatorStateInfo();
 			int fullPathHash = stateInfo.fullPathHash;
 			if (fullPathHash == 0x55694079 || fullPathHash == 0)
@@ -1415,7 +1417,7 @@ namespace Combat
 			}
 			else
 			{
-				Play(0x55694079);
+				Play(0x55694079, 0, 0f, 0f);
 			}
 		}
 
@@ -1451,7 +1453,7 @@ namespace Combat
 			bool tryRush = flags.Any(PlayFlags.PlayFromRushForwardCancel);
 			if (!tryRush && !flags.Any(PlayFlags.PlayFromForwardCancel))
 			{
-				if (startTime >= 0f)
+				if (!(startTime < 0f))
 				{
 					done = true;
 				}
@@ -1538,10 +1540,10 @@ namespace Combat
 
 		public void PlayFacial(int stateHash, float fixedTransitionDuration = -1f)
 		{
-			float duration = 0.2f;
-			if (0f <= fixedTransitionDuration)
+			float duration = fixedTransitionDuration;
+			if (fixedTransitionDuration < 0f)
 			{
-				duration = fixedTransitionDuration;
+				duration = 0.2f;
 			}
 
 			UnityEngine.Animator faceAnimator = FaceAnimator;
@@ -1564,7 +1566,7 @@ namespace Combat
 			}
 
 			int playingHash = PlayingHash;
-			bool isAttacking = playingHash == Hash.AttackC || playingHash == Hash.AttackT || playingHash == Hash.Special1;
+			bool isSpecialPlay = playingHash == -0x530f334a || playingHash == 0x2f234971 || playingHash == -0x56203bfa;
 			FSM.Clear();
 			Move.Stop();
 			Turn.Stop();
@@ -1599,23 +1601,27 @@ namespace Combat
 				illusion.Stop();
 			}
 
-			Rigidbody rigidbody = GetComponent<Rigidbody>();
-			if (rigidbody)
+			Rigidbody body = GetComponent<Rigidbody>();
+			if (body)
 			{
-				rigidbody.velocity = Vector3.zero;
+				body.velocity = Vector3.zero;
 			}
 
 			GameObject mainWeapon = Builder.MainWeapon;
-			if (mainWeapon && !mainWeapon.activeSelf)
+			if (mainWeapon)
 			{
-				mainWeapon.SetActive(true);
+				if (!mainWeapon.activeSelf)
+				{
+					mainWeapon.SetActive(true);
+				}
 			}
 
 			CharacterIKFoot ikFoot = IKFoot;
 			if (ikFoot)
 			{
 				ikFoot.SetActive(true);
-				if (Record.CombatStyle.Any(CombatStyle.EngageAttack))
+				bool footWorld = CombatWorld.Instance;
+				if (CombatWorld.Instance.Record.CombatStyle.Any(CombatStyle.EngageAttack))
 				{
 					ikFoot.SetActive(false);
 				}
@@ -1640,140 +1646,171 @@ namespace Combat
 			Animator bodyAnimator = BodyAnimator;
 			if (bodyAnimator)
 			{
-				bodyAnimator.Play(Hash.Idle);
+				bodyAnimator.Play(0x55694079);
 			}
 
 			Animator rideAnimator = RideAnimator;
 			if (rideAnimator)
 			{
-				rideAnimator.Play(Hash.Idle);
+				rideAnimator.Play(0x55694079);
 			}
 
-			if (Config)
+			CharacterConfig config = Config;
+			if (config)
 			{
 				Config.DebugPlaybackRate = 1f;
 			}
 
-			Iron19CharacterFader ditherFade = DitherFade;
-			if (ditherFade)
+			Iron19CharacterFader fader = DitherFade;
+			if (fader)
 			{
-				float alpha = ditherFade.GetAlpha();
-				if (0f < alpha && alpha < 1f)
+				float mergeAlpha = fader.GetAlpha();
+				if (0f < mergeAlpha && mergeAlpha < 1f)
 				{
-					ditherFade.SetFadeAlpha(1f);
+					fader.SetFadeAlpha(1f);
 				}
 			}
 
 			if (Combat.Side.IsPairedGrandew(Side))
 			{
-				Character master = Master;
-				if (master && master.GameStatus.IsDead)
+				Character master = Combat.Side.ToMasterChr(Side);
+				if (master)
 				{
-					Hide();
-					return false;
+					if (master.GameStatus.IsDead)
+					{
+						Hide();
+						return false;
+					}
 				}
 
-				Play(Hash.RelaxLoop, (PlayFlags)0, 0f, 0f);
-				if (Aura)
+				Play(-0x46e4d33a, 0, 0f, 0f);
+				CharacterAura aura = Aura;
+				if (aura)
 				{
 					Aura.SetAppear(true);
 				}
 
 				bool isRide = Builder.Appearance.IsRide;
+				Iron19CharacterFader radiusFader = DitherFade;
 				if (isRide)
 				{
-					DitherFade.m_Radius = 1.3f;
-				}
-				else
-				{
-					DitherFade.m_Radius = 0.5f;
+					radiusFader.m_Radius = 1.3f;
+					return false;
 				}
 
+				radiusFader.m_Radius = 0.5f;
 				return false;
 			}
 
 			if (Combat.Side.IsChain(Side))
 			{
-				if (!gameObject.IsDestroyed())
+				GameObject chainObject = gameObject;
+				if (Kaneko.IsDestroyed(chainObject))
 				{
-					gameObject.Destroy();
+					return false;
 				}
 
+				Kaneko.Destroy(gameObject);
 				return false;
 			}
 
 			if (!GameStatus.IsDead)
 			{
-				bool isStun = GameStatus.IsStun;
-				if (isStun)
+				bool tossed;
+				if (!GameStatus.IsStun)
 				{
-					PlayDyingInstant();
-					WeaponTossUtility.Toss(this, 0f, true);
-				}
-				else
-				{
-					if (Side == phase.DamageSide && (phase.Damage[Side] < 0 || Record.CombatStyle.Any(CombatStyle.Dance)))
+					if (Side == phase.DamageSide)
 					{
-						if (Builder.Appearance.AnimSet.Has(Hash.WinLoop))
+						bool playIdle = false;
+						if (phase.Damage[Side] >= 0)
 						{
-							Play(Hash.WinLoop, (PlayFlags)0, 0f, 0f);
+							bool danceWorld = CombatWorld.Instance;
+							playIdle = !CombatWorld.Instance.Record.CombatStyle.Any(CombatStyle.Dance);
 						}
-					}
-					else if (GameStatus.IsDying)
-					{
-						PlayDyingInstant();
+
+						if (playIdle)
+						{
+							if (GameStatus.IsDying)
+							{
+								PlayDyingInstant();
+							}
+							else
+							{
+								PlayIdleNormalInstant();
+							}
+						}
+						else if (Builder.Appearance.AnimSet.Has(Hash.WinLoop))
+						{
+							Play(-0x42e72e4f, 0, 0f, 0f);
+						}
 					}
 					else
 					{
-						PlayIdleNormalInstant();
+						if (GameStatus.IsDying)
+						{
+							PlayDyingInstant();
+						}
+						else
+						{
+							PlayIdleNormalInstant();
+						}
 					}
+
+					tossed = false;
+				}
+				else
+				{
+					PlayDyingInstant();
+					tossed = true;
+					WeaponTossUtility.Toss(this, 0f, true);
 				}
 
-				if (isAttacking)
+				if (isSpecialPlay)
 				{
 					Builder.IsVisible = true;
 				}
 
-				if (!isStun)
+				if (!tossed)
 				{
 					return false;
 				}
+
+				WeaponTossUtility.Toss(this, 0f, true);
+				return true;
 			}
-			else
+
+			var die = MotionSelect.SelectDie(Builder.Appearance, phase);
+			if (die.Item1 == 0x2e14b7ef)
 			{
-				int die = MotionSelect.SelectDie(Builder.Appearance, phase).Item1;
-				if (die == Hash.Win)
-				{
-					GameStatus.Stun();
-					Play(Hash.WinLoop, (PlayFlags)0, 0f, 0f);
-					PlayFacial(Hash.FacialPain, 0f);
-					return false;
-				}
+				GameStatus.Stun();
+				Play(-0x42e72e4f, 0, 0f, 0f);
+				PlayFacial(Hash.FacialPain, 0f);
+				return false;
+			}
 
-				if (die == Hash.DamageHigh)
-				{
-					GameStatus.Stun();
-					PlayDyingInstant();
-					PlayFacial(Hash.FacialPain, 0f);
-					return false;
-				}
+			if (die.Item1 == 0x5a9948eb)
+			{
+				GameStatus.Stun();
+				PlayDyingInstant();
+				PlayFacial(Hash.FacialPain, 0f);
+				return false;
+			}
 
-				if (Lying)
-				{
-					Lying.MakeDeadPose();
-				}
+			if (Lying)
+			{
+				Lying.MakeDeadPose();
+			}
 
-				PlayFacial(Hash.FacialDie, 0f);
-				ReinsController reins = GetComponentInChildren<ReinsController>();
-				if (reins)
-				{
-					reins.SetWeight(0f);
-				}
+			PlayFacial(Hash.FacialDie, 0f);
+			ReinsController reins = GetComponentInChildren<ReinsController>();
+			if (reins)
+			{
+				reins.SetWeight(0f);
+			}
 
-				if (Builder.Appearance.Is異形)
-				{
-					Hide();
-				}
+			if (Builder.Appearance.Is異形)
+			{
+				Hide();
 			}
 
 			WeaponTossUtility.Toss(this, 0f, true);
@@ -1849,9 +1886,6 @@ namespace Combat
 
 		public Character()
 		{
-			FSM = new FSM();
-			m_EnemySide = -1;
-			GroundLevel = -100f;
 		}
 	}
 }

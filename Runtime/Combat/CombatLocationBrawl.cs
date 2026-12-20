@@ -3,8 +3,15 @@ namespace Combat
 	public class CombatLocationBrawl : BaseCombatLocation
 	{
 		private bool m_IsShootAttack;
-		private readonly int[] RotateTable;
-		private readonly int MaxCheckLength;
+		private readonly int[] RotateTable = new int[5]
+		{
+			0,
+			45,
+			-45,
+			90,
+			-90
+		};
+		private readonly int MaxCheckLength = 4;
 		protected override int RoughPosCount
 		{
 			get
@@ -21,13 +28,8 @@ namespace Combat
 			}
 		}
 
-		// Ghidra fill: Combat.CombatLocationBrawl$$.ctor @ 0x7101eadcd0
 		public CombatLocationBrawl(CombatRecord record) : base(record)
 		{
-			// Blob <PrivateImplementationDetails>.E19883F1 from global-metadata.dat (decomp left RotateTable unassigned)
-			RotateTable = new int[5] { 0, 45, -45, 90, -90 };
-			// Native ctor stores the constant 4 (decomp left MaxCheckLength unassigned)
-			MaxCheckLength = 4;
 		}
 
 		protected override void Setup(CharacterGameStatus[] gs)
@@ -123,19 +125,18 @@ namespace Combat
 					IsCalculated = false;
 					return;
 			}
-
 			UnityEngine.Quaternion rotation = UnityEngine.Quaternion.Euler(0f, 90f, 0f);
 			UnityEngine.Vector3 side = rotation * (UnityEngine.Vector3)(RoughPos[0] - RoughPos[1]);
+			side.y = 0f;
 			side.Normalize();
 			UnityEngine.Vector3 offset = side * (float)sign.Item1 * 1.5f;
 			OutPos[0] = (offset + RoughPos[0]).ToXHZ();
 			offset = side * (float)sign.Item2 * 1.5f;
 			OutPos[1] = (offset + RoughPos[1]).ToXHZ();
-			if (OutPos[0].y > -80f && OutPos[1].y > -80f && !IsRotateTooMuch() && !IsOverBorder(false) && !IsOutOfMap())
+			if (!(OutPos[0].y <= -80f) && !(OutPos[1].y <= -80f) && !IsRotateTooMuch() && !IsOverBorder(false) && !IsOutOfMap())
 			{
 				return;
 			}
-
 			IsCalculated = false;
 		}
 
@@ -150,7 +151,8 @@ namespace Combat
 			FXZ dir = OutPos[SideDmg] - OutPos[SideAtk];
 			float distance = dir.magnitude;
 			dir.Normalize();
-			if (distance > GetDist2Wall(SideAtk, dir, distance, false))
+			float wallDist = GetDist2Wall(SideAtk, dir, distance, false);
+			if (wallDist < distance)
 			{
 				IsCalculated = false;
 				return;
@@ -163,15 +165,17 @@ namespace Combat
 			}
 
 			float front = 0f;
-			if (IsLocated)
+			if (m_IsShootAttack)
 			{
 				front = (float)DamageCount[SideDmg] * 1.5f + CharaBodySize[SideDmg];
 			}
 
 			float back = (float)DamageCount[SideDmg] * 1.5f + 1f + CharaBodySize[SideDmg];
 			float total = front + back;
-			float backLimit = GetDist2Cliff(SideAtk, -dir, GetDist2Wall(SideAtk, -dir, total, false), false);
-			float frontLimit = GetDist2Cliff(SideDmg, dir, GetDist2Wall(SideDmg, dir, total, false), false);
+			float backWall = GetDist2Wall(SideAtk, -dir, total, false);
+			float backLimit = GetDist2Cliff(SideAtk, -dir, backWall, false);
+			float frontWall = GetDist2Wall(SideDmg, dir, total, false);
+			float frontLimit = GetDist2Cliff(SideDmg, dir, frontWall, false);
 			if (backLimit + frontLimit < total)
 			{
 				IsCalculated = false;

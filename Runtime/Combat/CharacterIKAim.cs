@@ -79,7 +79,7 @@ namespace Combat
 
 		private void MyLateUpdate()
 		{
-			if (aimIK == null || !(aimIK.solver.IKPositionWeight > 0f))
+			if (aimIK == null || aimIK.solver.IKPositionWeight <= 0f)
 			{
 				return;
 			}
@@ -137,7 +137,7 @@ namespace Combat
 
 					float middle = startWeight + (endWeight - startWeight) * 0.5f;
 					float remain = 0.5f - (progress + -0.5f);
-					aimIK.solver.IKPositionWeight = (progress < 0.5f) ? (startWeight + (middle - startWeight) * progress * progress * progress * 8f) : (endWeight + (endWeight - middle) * remain * remain * remain * -8f);
+					aimIK.solver.IKPositionWeight = (progress < 0.5f) ? (startWeight + (middle - startWeight) * (progress * progress * progress) * 8f) : (endWeight + (endWeight - middle) * (remain * remain * remain) * -8f);
 					return true;
 				}).AddTo(gameObject);
 				return;

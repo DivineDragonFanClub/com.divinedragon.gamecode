@@ -44,7 +44,7 @@ namespace Combat
 			if (time == 0f)
 			{
 				CombatWorld instance = CombatWorld.Instance;
-				if (instance != null)
+				if ((object)instance != null)
 				{
 					instance.Observable.OnHitstopEnd.OnNext(Unit.Default);
 				}
@@ -93,7 +93,7 @@ namespace Combat
 			{
 				m_bHitStopEndCalled = true;
 				CombatWorld instance = CombatWorld.Instance;
-				if (instance != null)
+				if ((object)instance != null)
 				{
 					instance.Observable.OnHitstopEnd.OnNext(Unit.Default);
 				}

@@ -249,7 +249,7 @@ namespace Combat
 					UnityEngine.Vector3 pos1 = statuses[1].WorldPos;
 					float height0 = App.SingletonClass<App.MapHeight>.Instance == null ? 0f : App.SingletonClass<App.MapHeight>.Instance.Get(pos0, App.MapHeight.Layers.Over);
 					float height1 = App.SingletonClass<App.MapHeight>.Instance == null ? 0f : App.SingletonClass<App.MapHeight>.Instance.Get(pos1, App.MapHeight.Layers.Over);
-					if (UnityEngine.Mathf.Abs(height0 - height1) > 3f && (height0 <= height1 || !IsFlyOnly(gs0.BattleX, gs0.BattleY)) && (height1 <= height0 || !IsFlyOnly(gs1.BattleX, gs1.BattleY)) && (record.CombatStyle & CombatStyle.Sky) == 0)
+					if (UnityEngine.Mathf.Abs(height0 - height1) > 3f && (!(height0 > height1) || !IsFlyOnly(gs0.BattleX, gs0.BattleY)) && (!(height1 > height0) || !IsFlyOnly(gs1.BattleX, gs1.BattleY)) && (record.CombatStyle & CombatStyle.Sky) == 0)
 					{
 						return CombatStyle.Fortress;
 					}

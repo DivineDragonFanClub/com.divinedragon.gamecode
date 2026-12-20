@@ -46,8 +46,7 @@ namespace Combat.CombatViewerExMethods
 			"Skill/退魔１",
 			"Skill/魔刃１"
 		};
-		// Blob <PrivateImplementationDetails>.2DEB6C3F from global-metadata.dat (decomp printed AttackAll/DamageMidAll/DieAll/EvasionAll/ParryAll for the wildcard rows and 0 for "AttackC + BreakSmash")
-		private static int[] hashes = new int[39]
+		private static int[] hashes = new int[]
 		{
 			0,
 			0,

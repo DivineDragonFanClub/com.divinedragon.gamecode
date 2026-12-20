@@ -41,14 +41,15 @@ namespace Combat
 				System.IObservable<Character> source2;
 				if (hand == 0)
 				{
-					source = CP.Signal.Subject武器軌跡始; // Ghidra: Combat.TrailVertexSupplier$$.ctor reads CharacterSignal+0x118 (Subject武器軌跡始)
-					source2 = CP.Signal.Subject武器軌跡終; // Ghidra: Combat.TrailVertexSupplier$$.ctor reads CharacterSignal+0x120 (Subject武器軌跡終)
+					source = CP.Signal.Subject武器軌跡始;
+					source2 = CP.Signal.Subject武器軌跡終;
 				}
 				else
 				{
-					source = CP.Signal.Subject左手軌跡始; // Ghidra: Combat.TrailVertexSupplier$$.ctor reads CharacterSignal+0x128 (Subject左手軌跡始)
-					source2 = CP.Signal.Subject左手軌跡終; // Ghidra: Combat.TrailVertexSupplier$$.ctor reads CharacterSignal+0x130 (Subject左手軌跡終)
+					source = CP.Signal.Subject左手軌跡始;
+					source2 = CP.Signal.Subject左手軌跡終;
 				}
+
 				GameObject go = CP.gameObject;
 				UniRx.ObservableExtensions.Subscribe<Character>(source, delegate (Character c)
 				{
@@ -119,7 +120,7 @@ namespace Combat
 
 		public void Update(float dt, in Vector3 in_rootPos, in Vector3 in_tipPos)
 		{
-			if (0f < Alpha)
+			if (!(Alpha <= 0f))
 			{
 				Alpha = Alpha + m_DeltaAlpha * dt;
 				if (m_Track != null)

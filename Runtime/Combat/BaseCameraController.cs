@@ -15,18 +15,28 @@ namespace Combat
 		internal Vector3 BaseFollow { get; set; }
 		internal Vector3 BaseLookAt { get; set; }
 
+		[Header("見上げる角度(マイナスなら見下ろす)")]
 		public float LookupDegree;
+		[Header("三脚の高さ(地面とカメラの最低距離)")]
 		public float TripodHeight;
+		[Header("カメラの移動速度")]
+		[Tooltip("横軸が距離、縦軸が速さとなっていて、ベストな位置に近いときに遅く、遠いときに速くできる\n設定範囲外なら最大値が速度になる")]
 		public AnimationCurve MoveSpeedCurve;
+		[Header("カメラのターゲット追跡速度")]
+		[Tooltip("横軸が距離、縦軸が速さとなっていて、ベストな位置に近いときに遅く、遠いときに速くできる\n設定範囲外なら最大値が速度になる")]
 		public AnimationCurve ChaseSpeedCurve;
+		[Header("振動有りか")]
 		public bool IsShakable;
+		[Header("コントローラーで操作可能か")]
 		public bool Controlable;
+		[Header("紋章士がいる場合にどれだけカメラを後ろに下げるか")]
 		public float CameraBackByEmblem;
+		[Header("カメラ位置を調整させない")]
 		public bool ImmobileCamera;
 		public bool IsUsable { get; protected set; }
 		public List<CameraPosition> Positions { get; set; }
 		public float SSS { get; set; }
-		public bool MoveQuick { get; set; } = true;
+		public bool MoveQuick { get; set; }
 		public CameraPositionData PosData { get; set; }
 		public bool IsUpdated { get; set; }
 		public float RotateByTransition { get; set; }
@@ -53,7 +63,7 @@ namespace Combat
 				if (item == default(CameraPosition) && !contains)
 				{
 					BaseTransitionCameraController camera = (BaseTransitionCameraController)Switch[default(CameraPosition)];
-					return camera.VCam == this;
+					return camera.TargetCamera == this;
 				}
 
 				return Positions.Contains(item);
@@ -145,10 +155,10 @@ namespace Combat
 		{
 			RaycastHit groundHit = default(RaycastHit);
 			RaycastHit lineHit = default(RaycastHit);
-			float offset;
+			float offset = 0f;
 			if (!MoveQuick)
 			{
-				offset = UnityEngine.Mathf.Max(0f, UnityEngine.Mathf.Abs(BaseLookAt.y - lookatPos.y) - 1f, UnityEngine.Mathf.Abs(BaseFollow.y - followPos.y) - 1f);
+				offset += UnityEngine.Mathf.Max(0f, UnityEngine.Mathf.Abs(BaseLookAt.y - lookatPos.y) - 1f, UnityEngine.Mathf.Abs(BaseFollow.y - followPos.y) - 1f);
 				BaseFollow = Vector3.MoveTowards(BaseFollow, followPos, GetCameraSpeed(MoveSpeedCurve, BaseFollow, followPos));
 				BaseLookAt = Vector3.MoveTowards(BaseLookAt, lookatPos, GetCameraSpeed(ChaseSpeedCurve, BaseLookAt, lookatPos));
 			}
@@ -159,7 +169,6 @@ namespace Combat
 				offset = 0f;
 				MoveQuick = false;
 			}
-
 			if (!ImmobileCamera)
 			{
 				Vector3 ground = BaseFollow.ToXHZ();
@@ -176,19 +185,16 @@ namespace Combat
 						}
 					}
 				}
-
 				height += TripodHeight;
 				if (BaseFollow.y < height)
 				{
 					BaseFollow += Vector3.up * (height - BaseFollow.y);
 				}
-
 				if (!ImmobileCamera && 15f < BaseFollow.y - BaseLookAt.y)
 				{
 					IsUsable = false;
 				}
 			}
-
 			Follow.transform.position = BaseFollow;
 			LookAt.transform.position = BaseLookAt;
 			if (RotateByTransition != 0f)
@@ -201,7 +207,6 @@ namespace Combat
 					RotateByTransition = UnityEngine.Mathf.MoveTowardsAngle(RotateByTransition, 0f, 0.05f);
 				}
 			}
-
 			if (!ImmobileCamera)
 			{
 				int[] targets = GetCameraTargets();
@@ -209,7 +214,6 @@ namespace Combat
 				{
 					offset += UnityEngine.Mathf.Abs(PosData.GeTall(0) - PosData.GeTall(1));
 				}
-
 				Character[] charas = PosData.CharaArray;
 				if (charas != null && targets.Length > 0)
 				{
@@ -227,18 +231,15 @@ namespace Combat
 							anyEmblem |= charas[grandew] != null;
 						}
 					}
-
 					if (anyRide)
 					{
 						offset += 0.5f;
 					}
-
 					if (anyEmblem)
 					{
 						offset += CameraBackByEmblem;
 					}
 				}
-
 				if (0f < offset)
 				{
 					Vector3 followWorld = Follow.transform.position;
@@ -249,7 +250,6 @@ namespace Combat
 					followTransform.position = new Vector3(offset * direction.x + current.x, offset * direction.y / 3f + current.y, offset * direction.z + current.z);
 				}
 			}
-
 			if (Controlable)
 			{
 				CombatInput combatInput = CombatWorld.Instance?.Input;
@@ -267,7 +267,6 @@ namespace Combat
 					}
 				}
 			}
-
 			if (Physics.Linecast(Follow.transform.position, LookAt.transform.position, out lineHit, Layer.Mask.Ground) && 0.3f < lineHit.distance)
 			{
 				LookAt.transform.position = lineHit.point;
@@ -325,12 +324,12 @@ namespace Combat
 		{
 			static bool LineCast(UnityEngine.Vector3 pos1, UnityEngine.Vector3 pos2)
 			{
-				if (UnityEngine.Physics.Linecast(pos1, pos2, Layer.Mask.Ground))
+				if (UnityEngine.Physics.Linecast(pos1, pos2, Layer.Mask.Camera))
 				{
 					return true;
 				}
 
-				return UnityEngine.Physics.Linecast(pos2, pos1, Layer.Mask.Ground);
+				return UnityEngine.Physics.Linecast(pos2, pos1, Layer.Mask.Camera);
 			}
 
 			if (!PosData.IsInitialized)

@@ -45,9 +45,9 @@ namespace Combat
 		public TR(Transform t)
 		{
 			Vector3 p = t.position;
-			position.x = p.z;
+			position.x = p.x;
 			position.y = p.y;
-			position.z = p.x;
+			position.z = p.z;
 			rotation = t.rotation;
 		}
 

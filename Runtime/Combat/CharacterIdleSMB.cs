@@ -8,8 +8,9 @@ namespace Combat
 		private bool available;
 		private Character CP;
 		private CharacterGameStatus GS;
+		[Header("Dyingへ遷移するカーブ [0:Normal]～[1:Dying]")]
 		public AnimationCurve TransitionCurve;
-		private float m_Elapsed;
+		private float m_Elapsed = -1f;
 		public override void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
 		{
 			if (!initialized)
@@ -47,7 +48,7 @@ namespace Combat
 
 			CP.Timespace.ResetPerPlay();
 			CharacterProportion proportion = CP.Proportion;
-			if (proportion != null)
+			if ((object)proportion != null)
 			{
 				proportion.Reset();
 			}
@@ -63,7 +64,7 @@ namespace Combat
 
 		public override void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
 		{
-			if (available && 0f <= m_Elapsed)
+			if (available && !(m_Elapsed < 0f))
 			{
 				m_Elapsed += CP.Timespace.DeltaTime;
 				SetDying(Mathf.Clamp01(TransitionCurve.Evaluate(m_Elapsed)));
@@ -80,8 +81,13 @@ namespace Combat
 
 		private void SetDying(float overwrite)
 		{
-			if (available && CP.BodyAnimator.GetFloat(Hash.Dying) < overwrite)
+			if (available)
 			{
+				if (CP.BodyAnimator.GetFloat(Hash.Dying) >= overwrite)
+				{
+					return;
+				}
+
 				CP.SetAnimatorParameter(Hash.Dying, overwrite);
 				CP.PlayFacial(Hash.FacialPain, -1f);
 			}
@@ -97,7 +103,6 @@ namespace Combat
 
 		public CharacterIdleSMB()
 		{
-			m_Elapsed = -1f;
 		}
 	}
 }

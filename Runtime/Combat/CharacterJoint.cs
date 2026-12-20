@@ -929,10 +929,7 @@ namespace Combat
 				}
 			}
 
-			TR result = new TR();
-			result.position = from.position;
-			result.rotation = from.rotation;
-			return result;
+			return new TR(from);
 		}
 
 		public void RunScheduler()

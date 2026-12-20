@@ -51,7 +51,7 @@ namespace Combat
 		private static Vector3 ClampToBorder(Vector3 start, Vector3 goal, float radius, Vector3 offset)
 		{
 			Vector3 direction = (goal - start).normalized;
-			if (Mathf.Abs(direction.y) <= 0.6427876f)
+			if (!(Mathf.Abs(direction.y) > 0.6427876f))
 			{
 				Vector3 margin = direction * radius;
 				RaycastHit hit;
@@ -59,9 +59,11 @@ namespace Combat
 				{
 					goal = hit.point - offset - margin;
 				}
+
+				return goal;
 			}
 
-			return goal;
+			return start;
 		}
 
 		public void JumpTo(Character chr, Vector3 goal, float pullOffset, float duration, bool isGrounding)
@@ -98,7 +100,7 @@ namespace Combat
 
 		public void Update(float deltaTime)
 		{
-			if (m_Elapsed < m_Duration)
+			if (!(m_Elapsed >= m_Duration))
 			{
 				if (m_Target)
 				{

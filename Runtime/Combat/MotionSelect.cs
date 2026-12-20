@@ -53,12 +53,11 @@ namespace Combat
 					if (phase.detail.Any(Phase.Detail.EngageAttack))
 					{
 						CombatWorld world = CombatWorld.Instance;
-						if (world != null && world.Record != null)
+						if ((object)world != null && world.Record != null)
 						{
-							bool? lastBoss = world.Record.CombatStyle.Any(CombatStyle.LastBoss);
-							if (lastBoss.HasValue)
+							if (world.Record.CombatStyle.Any(CombatStyle.LastBoss))
 							{
-								lastBoss = lastBoss.GetValueOrDefault();
+								return (0x5a9948eb, PreloadAnims.Ready | PreloadAnims.DamageHigh | PreloadAnims.DamageMidB | PreloadAnims.DieB);
 							}
 						}
 					}
@@ -70,8 +69,7 @@ namespace Combat
 					}
 					else
 					{
-						// Blob <PrivateImplementationDetails>.27D39628 from global-metadata.dat (decomp printed { DieB, DieR, DieL })
-						hash = animSet.SelectRandom(0, new int[3] { Hash.DieB, Hash.DieL, Hash.DieR });
+						hash = animSet.SelectRandom(0, -0x24ecfa2b, 0x3cab28d2, -0x395bea4f);
 						anims = PreloadAnimsEx.HashToBit(hash) | PreloadAnims.Ready | PreloadAnims.DamageMidB;
 					}
 				}

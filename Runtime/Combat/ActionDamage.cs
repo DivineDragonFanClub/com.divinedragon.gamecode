@@ -24,7 +24,6 @@ namespace Combat
 			}
 		}
 
-		// Ghidra 0x7102BC1940: CP = damager, m_Phase = phase (the decomp passed default to the base ctor)
 		public ActionDamage(Character attacker, Character damager, Phase phase, AnimationEvent ev) : base(damager, phase)
 		{
 			m_Attacker = attacker;
@@ -37,35 +36,49 @@ namespace Combat
 			}
 
 			m_Damager.Observable.OnActionDamage.OnNext(m_HitEv);
-			if (!m_HitEv.HitIsDummy() || m_Phase.detail.Any(Phase.Detail.Rush))
+			if (IsNotDummy())
 			{
-				if (m_Phase.detail.All(Phase.Detail.LastAttack | Phase.Detail.EngageAttack) && m_Phase.Damage[m_Phase.DamageSide] == 0)
+				if (m_Phase.detail.All(Phase.Detail.EngageAttack | Phase.Detail.LastAttack))
 				{
-					m_Phase.hitType.Change(Phase.HitType.Hit, Phase.HitType.Guard);
+					if (m_Phase.Damage[m_Phase.DamageSide] == 0)
+					{
+						m_Phase.hitType.Change(Phase.HitType.Hit, Phase.HitType.Guard);
+					}
 				}
 
-				Observable.NextFrame().Subscribe(_ => HUDPopupGroup.DamagePopup(m_Phase)).AddToWorldDisposer();
+				Observable.NextFrame(FrameCountType.Update).Subscribe(_ => HUDPopupGroup.DamagePopup(m_Phase)).AddToWorldDisposer(null);
 				if (m_Phase.detail.Any(Phase.Detail.Break))
 				{
 					m_Damager.Effect.CreateBreak();
 					m_Damager.GameStatus.Stun();
-					CombatWorld.Instance.Observable.OnHitstopEnd.FirstOrDefault().Subscribe(_ => WeaponTossUtility.Toss(m_Damager)).AddToWorldDisposer(m_Damager.gameObject);
+					CombatWorld.Instance.Observable.OnHitstopEnd.FirstOrDefault().Subscribe(_ => WeaponTossUtility.Toss(m_Damager, 8f, false)).AddToWorldDisposer(m_Damager.gameObject);
 				}
 
 				if (m_Phase.detail.Any(Phase.Detail.Smash))
 				{
 					m_Damager.Effect.CreateSmash();
-					if (m_Phase.DamageHash == 0x5a9948eb && m_Damager.Builder.Appearance.AnimSet.CanBeSmashed)
+					if (m_Phase.DamageHash == 0x5a9948eb)
 					{
-						PrefetchedSignal signal = m_Damager.Prefetched[0x5a9948eb];
-						if (signal.IsNotNull())
+						if (m_Damager.Builder.Appearance.AnimSet.CanBeSmashed)
 						{
-							AnimationEvent particleEv = signal.Clip.events.FindByName("地面パーティクル");
-							float duration = particleEv != null ? particleEv.time : 0.35f;
-							Character damagerChr = m_Damager;
-							Vector3 pos = damagerChr.transform.position;
-							Vector3 goal = damagerChr.ToXHZ(pos + m_Attacker.DirToEnemy2D * 8f);
-							m_Damager.Move.JumpTo(goal, duration, true);
+							PrefetchedSignal signal = m_Damager.Prefetched[0x5a9948eb];
+							if (signal.IsNotNull())
+							{
+								AnimationEvent groundEv = RuntimeAnimationEventUtility.FindByName(signal.Clip.events, "地面パーティクル");
+								float duration;
+								if (groundEv == null)
+								{
+									duration = 0.35f;
+								}
+								else
+								{
+									duration = groundEv.time;
+								}
+
+								Vector3 pos = m_Damager.transform.position;
+								Vector3 target = m_Damager.ToXHZ(pos + m_Attacker.DirToEnemy2D * 8f);
+								m_Damager.Move.JumpTo(target, duration, true);
+							}
 						}
 					}
 				}
@@ -76,12 +89,24 @@ namespace Combat
 				}
 			}
 
-			bool? isLastBoss = CombatWorld.Instance?.Record?.CombatStyle.Any(CombatStyle.LastBoss);
-			if (isLastBoss != true)
+			if (!(CombatWorld.Instance?.Record?.CombatStyle.Any(CombatStyle.LastBoss) == true))
 			{
-				if (m_Damager.Prefetched[m_Phase.DamageHash].TransitionDuration == 0f)
+				PrefetchedSignal damageSignal = m_Damager.Prefetched[m_Phase.DamageHash];
+				if (damageSignal.TransitionDuration == 0f)
 				{
-					m_Damager.Turn.SetDir(m_Phase.AttackHash == 0x2f234971 ? m_Attacker.AttackBeatenDir : FXZ.AtoB(m_Damager.Pos2D, m_Attacker.Joint.c_hip_jnt_position));
+					int attackHash = m_Phase.AttackHash;
+					CharacterTurn turn = m_Damager.Turn;
+					FXZ targetDir;
+					if (attackHash == 0x2f234971)
+					{
+						targetDir = m_Attacker.AttackBeatenDir;
+					}
+					else
+					{
+						targetDir = FXZ.AtoB(m_Damager.Pos2D, m_Attacker.Joint.c_hip_jnt_position);
+					}
+
+					turn.SetDir(targetDir);
 				}
 				else
 				{
@@ -92,6 +117,16 @@ namespace Combat
 			m_Damager.Play(m_Phase.DamageHash, 0, -1f, -1f);
 			DamageSound.Play(m_Attacker, m_Damager, m_Phase, m_HitEv);
 			m_Phase.DamageHash = damageHash;
+
+			bool IsNotDummy()
+			{
+				if (m_HitEv.HitIsDummy())
+				{
+					return m_Phase.detail.Any(Phase.Detail.Rush);
+				}
+
+				return true;
+			}
 		}
 
 		public void RunLyingWhenDie()
@@ -129,8 +164,12 @@ namespace Combat
 						int[] candidates;
 						if (RuntimeAnimUtil.IsDamage(damageHash) || RuntimeAnimUtil.IsDie(damageHash))
 						{
-							// Blob <PrivateImplementationDetails>.9CE72628 from global-metadata.dat (decomp printed { -0x622edd34, 0xd16b2c9, 0x5a9948eb })
-							candidates = new int[3] { Hash.DamageMidB, Hash.DamageMidDU, Hash.DamageMidUD };
+							candidates = new int[]
+							{
+								Hash.DamageMidB,
+								Hash.DamageMidDU,
+								Hash.DamageMidUD
+							};
 						}
 						else
 						{
@@ -139,8 +178,13 @@ namespace Combat
 								return damageHash;
 							}
 
-							// Blob <PrivateImplementationDetails>.8BB517F4 from global-metadata.dat (decomp printed { -0x6249a1f3, 4, 0x67b9636e, 0x7a0e730a })
-							candidates = new int[4] { Hash.Guard, Hash.EvasionB, Hash.EvasionL, Hash.EvasionR };
+							candidates = new int[]
+							{
+								Hash.Guard,
+								Hash.EvasionB,
+								Hash.EvasionL,
+								Hash.EvasionR
+							};
 						}
 
 						return animSet.SelectInOrder(candidates);

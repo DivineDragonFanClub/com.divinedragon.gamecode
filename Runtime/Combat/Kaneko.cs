@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -96,10 +97,10 @@ namespace Combat
 		{
 			for (int i = array.Length - 1; i >= 0; i--)
 			{
-				int j = App.Random.Combat.GetValue(i + 1);
-				T tmp = array[i];
-				array[i] = array[j];
-				array[j] = tmp;
+				int index = App.Random.Combat.GetValue(i + 1);
+				T temp = array[i];
+				array[i] = array[index];
+				array[index] = temp;
 			}
 		}
 
@@ -139,13 +140,13 @@ namespace Combat
 
 		public static IDisposable DoLater(float delayTime, Action func)
 		{
-			if (0f < delayTime)
+			if (delayTime <= 0f)
 			{
-				return Observable.Timer(TimeSpan.FromSeconds(delayTime)).Subscribe(_ => func());
+				func();
+				return s_DummyDisposable;
 			}
 
-			func();
-			return s_DummyDisposable;
+			return Observable.Timer(TimeSpan.FromSeconds(delayTime)).Subscribe(_ => func());
 		}
 
 		public static IDisposable DoOnceOnLateUpdate(this Character CP, Action func)
@@ -204,12 +205,17 @@ namespace Combat
 
 		public static bool IsNull<T>(this IReadOnlyCollection<T> c)
 		{
-			return c == null || c.Count == 0;
+			if (c == null)
+			{
+				return true;
+			}
+
+			return c.Count == 0;
 		}
 
 		public static bool IsNotNull<T>(this IReadOnlyCollection<T> l)
 		{
-			return !l.IsNull();
+			return !l.IsNull<T>();
 		}
 
 		public static string GetOnlyOne(this List<string> l)
@@ -235,10 +241,10 @@ namespace Combat
 		public static T GetOrAddComponent<T>(this Component t)
 			where T : Component
 		{
-			T component = t.GetComponent<T>();
-			if (component)
+			T exists = t.GetComponent<T>();
+			if (exists)
 			{
-				return component;
+				return exists;
 			}
 
 			return t.gameObject.AddComponent<T>();
@@ -247,10 +253,10 @@ namespace Combat
 		public static T GetOrAddComponent<T>(this GameObject t)
 			where T : Component
 		{
-			T component = t.GetComponent<T>();
-			if (component)
+			T exists = t.GetComponent<T>();
+			if (exists)
 			{
-				return component;
+				return exists;
 			}
 
 			return t.AddComponent<T>();

@@ -68,14 +68,10 @@ namespace Combat
 		private void Update()
 		{
 			float elapsed = m_Elapsed;
-			if (0f < elapsed)
+			if (!(elapsed <= 0f))
 			{
 				float duration = m_Duration;
-				elapsed += Time.deltaTime;
-				if (1f < elapsed)
-				{
-					elapsed = 1f;
-				}
+				elapsed = System.Math.Min(elapsed + Time.deltaTime, 1f);
 
 				m_Elapsed = elapsed;
 				foreach (Material material in m_Materials)

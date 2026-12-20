@@ -72,7 +72,7 @@ namespace Combat
 
 			BattleInfoSide infoSide = calculator.Info.GetSide(0);
 			Unit unit = infoSide.Unit;
-			bool isEnemy = unit != null && unit.ForceType == Force.Type.Enemy;
+			bool isEnemy = unit.ForceType == Force.Type.Enemy;
 			GameUserData userData = SingletonClass<GameUserData>.Instance;
 			if (userData != null && userData.Chapter != null && userData.Chapter.IsFlag(ChapterData.Flags.Opposition))
 			{
@@ -80,7 +80,7 @@ namespace Combat
 				{
 					BattleInfoSide infoSide2 = calculator.Info.GetSide(0);
 					Unit unit2 = infoSide2.Unit;
-					isEnemy = unit2 == null || unit2.ForceType != Force.Type.Player;
+					isEnemy = unit2.ForceType != Force.Type.Player;
 				}
 			}
 

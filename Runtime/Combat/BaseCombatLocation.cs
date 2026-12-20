@@ -26,8 +26,8 @@ namespace Combat
 		protected bool[] SetFlying { get; set; } = new bool[2];
 		protected bool SkipCheckOverWall { get; set; }
 
-		private static GameParam.Holder m_PlayerDirHolder = new GameParam.Holder("ユニット詳細_自キャラ配置方向");
-		private static GameParam.Holder m_EnemyDirHolder = new GameParam.Holder("ユニット詳細_敵キャラ配置方向");
+		private static GameParam.Holder m_PlayerDirHolder = new GameParam.Holder("ユニット詳細:自キャラ配置方向");
+		private static GameParam.Holder m_EnemyDirHolder = new GameParam.Holder("ユニット詳細:敵キャラ配置方向");
 		public Vector3 this[int i]
 		{
 			get
@@ -452,7 +452,7 @@ namespace Combat
 				{
 					if (gs[i].Unit.CheckStatus(Unit.Status.Engaging))
 					{
-						if (gs[i].Unit.ActualGodUnit.Gid == "GID_カミラ" || gs[i].Unit.ActualGodUnit.Gid == "GID_相手カミラ")
+						if (gs[i].Unit.GodUnit.Gid == "GID_カミラ" || gs[i].Unit.GodUnit.Gid == "GID_相手カミラ")
 						{
 							IsFlying[i] = true;
 						}
@@ -606,71 +606,12 @@ namespace Combat
 				return false;
 			}
 
-			var(x, z) = GetTileXY(side);
-			var(gX, gZ) = GetTileXY(side, 1);
+			int x = App.Map.WorldToCell(WorldPos[side].x);
+			int z = App.Map.WorldToCell(WorldPos[side].z);
+			int gX = App.Map.WorldToCell(RoughPos[side].x);
+			int gZ = App.Map.WorldToCell(RoughPos[side].z);
 			bool canFly = CanFly[side];
-			if (x == gX)
-			{
-				if (z < gZ)
-				{
-					for (int i = z + 1; i != gZ; i++)
-					{
-						if (IsWall(x, i, true, canFly))
-						{
-							return true;
-						}
-					}
-				}
-				else
-				{
-					for (int i = z - 1; gZ < i; i--)
-					{
-						if (IsWall(x, i, true, canFly))
-						{
-							return true;
-						}
-					}
-				}
-			}
-			else if (z == gZ)
-			{
-				if (x < gX)
-				{
-					for (int i = x + 1; i != gX; i++)
-					{
-						if (IsWall(i, z, true, canFly))
-						{
-							return true;
-						}
-					}
-				}
-				else
-				{
-					for (int i = x - 1; gX < i; i--)
-					{
-						if (IsWall(i, z, true, canFly))
-						{
-							return true;
-						}
-					}
-				}
-			}
-			else
-			{
-				int dirX = x < gX ? 1 : -1;
-				if (!IsWall(x + dirX, z, true, canFly) && !IsOverWall(x + dirX, z, gX, gZ, canFly))
-				{
-					return false;
-				}
-
-				int dirZ = z < gZ ? 1 : -1;
-				if (IsWall(x, z + dirZ, true, canFly) || IsOverWall(x, z + dirZ, gX, gZ, canFly))
-				{
-					return true;
-				}
-			}
-
-			return false;
+			return IsOverWall(x, z, gX, gZ, canFly);
 		}
 
 		private bool IsOverWall(int sX, int sZ, int gX, int gZ, bool isFly)
@@ -876,7 +817,7 @@ namespace Combat
 		{
 			float rotateAngle = GameParam.GetFloat("ｺﾝﾊﾞｯﾄ開始時ｶﾒﾗ回転角度");
 			bool result = false;
-			if (rotateAngle + 30f < 180f)
+			if (!(rotateAngle + 30f >= 180f))
 			{
 				UnityEngine.Camera camera = MapCamera.GetCamera();
 				if (camera == null)
@@ -1154,7 +1095,6 @@ namespace Combat
 					return false;
 				}
 			}
-
 			FXZ offset = new FXZ(tileX, tileZ);
 			RoughPos[side] = gameStatus.WorldPos + offset * 5f;
 			OutPos[side] = RoughPos[side].ToXHZ();
@@ -1168,46 +1108,38 @@ namespace Combat
 					{
 						groundHeight = SingletonClass<MapHeight>.Instance.Get(OutPos[side], MapHeight.Layers.Over);
 					}
-
 					OutPos[side].y = Mathf.Max(baseHeight + 2f, groundHeight + HeightOverFlyingHight);
 				}
 				else
 				{
 					OutPos[side].y = GetHeightForFly(OutPos[side], StandardFlyingHight, false);
 				}
-
 				SetFlying[side] = true;
 			}
-
 			if (OutPos[side].y < -80f)
 			{
 				return false;
 			}
-
 			if (IsMoveOverWall(side))
 			{
 				return false;
 			}
-
 			if (IsFlying[side] && IsOverHeadBorder(side, false))
 			{
 				return false;
 			}
-
 			float standSize = side < 2 && IsBigDragon[side] ? 5f : 1.9f;
 			if (IsStandable(side, standSize, false))
 			{
 				return true;
 			}
-
 			if (!IsBigDragon[side])
 			{
 				return false;
 			}
-
 			float baseX = OutPos[side].x;
 			float baseZ = OutPos[side].z;
-			float baseY = OutPos[side].y;
+			float baseY = OutPos[side].y + 0f;
 			if (side < 2)
 			{
 				for (int i = 1; i < 9; i++)
@@ -1217,7 +1149,6 @@ namespace Combat
 					{
 						index = i + 4;
 					}
-
 					(int, int) offsetTile = GetTileXY(index);
 					OutPos[side].x = baseX + (float)offsetTile.Item1 * 2.3f;
 					OutPos[side].y = baseY;
@@ -1237,7 +1168,6 @@ namespace Combat
 					{
 						index = i + 4;
 					}
-
 					(int, int) offsetTile = GetTileXY(index);
 					OutPos[side].x = baseX + (float)offsetTile.Item1 * 2.3f;
 					OutPos[side].y = baseY;
@@ -1248,7 +1178,6 @@ namespace Combat
 					}
 				}
 			}
-
 			return false;
 		}
 
@@ -1261,26 +1190,22 @@ namespace Combat
 			SetFlying[0] = false;
 			SetFlying[1] = false;
 			TryCount = 0;
-			// Blob <PrivateImplementationDetails>.B2929CEA from global-metadata.dat (decomp printed { 0, 1, ..., 12 })
-			if (CheckOpenSpace(new int[13] { 0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90 }, 0, 4))
+			if (CheckOpenSpace(new int[] { 0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90 }, 0, 4))
 			{
 				return true;
 			}
 
-			// Blob <PrivateImplementationDetails>.69BFB77A from global-metadata.dat (decomp printed { 0, 1, 2, 3 })
-			if (CheckOpenSpace(new int[4] { 105, -105, 120, -120 }, 0, 4))
+			if (CheckOpenSpace(new int[] { 105, -105, 120, -120 }, 0, 4))
 			{
 				return true;
 			}
 
-			// Blob <PrivateImplementationDetails>.B2929CEA from global-metadata.dat (decomp printed { 0, 1, ..., 12 })
-			if (CheckOpenSpace(new int[13] { 0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90 }, 5, 10))
+			if (CheckOpenSpace(new int[] { 0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90 }, 5, 10))
 			{
 				return true;
 			}
 
-			// Blob <PrivateImplementationDetails>.69BFB77A from global-metadata.dat (decomp printed { 0, 1, 2, 3 })
-			if (CheckOpenSpace(new int[4] { 105, -105, 120, -120 }, 5, 10))
+			if (CheckOpenSpace(new int[] { 105, -105, 120, -120 }, 5, 10))
 			{
 				return true;
 			}
@@ -1530,7 +1455,7 @@ namespace Combat
 					if (Record.LastPhase.IsDead(enemySide) && !Record.CombatStyle.Any(CombatStyle.StandingDie))
 					{
 						UnityEngine.Vector3 worldPos = chrs[enemySide].transform.position;
-						float delta = worldPos.x - OutPos[enemySide].x; // Ghidra 0x7102132320 (decomp read worldPos.z)
+						float delta = worldPos.x - OutPos[enemySide].x;
 						int attackSide = isEnemyAttack ? 1 : 0;
 						OutPos[attackSide] += new UnityEngine.Vector3(delta, 0f, 0f);
 						OutPos[enemySide] += new UnityEngine.Vector3(delta, 0f, 0f);
@@ -1540,8 +1465,7 @@ namespace Combat
 						{
 							UnityEngine.GameObject gameObject = rootObjects[i];
 							UnityEngine.Transform transform = gameObject.transform;
-							UnityEngine.Vector3 position = transform.position;
-							transform.position = new UnityEngine.Vector3(delta + position.x, position.y, position.z); // Ghidra 0x7102132320 (decomp swapped x/z)
+							transform.position += new UnityEngine.Vector3(delta, 0f, 0f);
 							if (gameObject.name == "Effect")
 							{
 								gameObject.SetActive(false);
@@ -1718,53 +1642,46 @@ namespace Combat
 				return;
 			}
 
-			if (charaArray.Length > 1)
+			if (charaArray[1] == null)
 			{
-				if (charaArray[1] == null)
+				return;
+			}
+
+			if (CombatWorld.Instance.Record.FinishStyle.IsEnemyGroupKilled())
+			{
+				LocateForWin(charaArray);
+				return;
+			}
+
+			Vector3[] outPos = OutPos;
+			FXZ difference = outPos[0] - outPos[1];
+			float distance = UnityEngine.Mathf.Min(5f, difference.magnitude);
+			int enemy = Record.IsEnemyAttack ? 1 : 0;
+			int other = enemy ^ 1;
+			FXZ diff = charaArray[enemy].Pos2D - charaArray[other].Pos2D;
+			if (!(diff.sqrMagnitude < distance * distance))
+			{
+				LoadCurrentPos(charaArray);
+			}
+			else
+			{
+				FXZ direction = OutPos[other] - OutPos[enemy];
+				FXZ displacement = direction.normalized * distance;
+				OutPos[enemy] = OutPos[other] - displacement;
+				if (!SetFlying[enemy])
 				{
-					return;
+					OutPos[enemy] = FXZEx.ToXHZ(OutPos[enemy]);
 				}
 
-				if (CombatWorld.Instance.Record.FinishStyle.IsEnemyGroupKilled())
+				if (!SetFlying[other])
 				{
-					LocateForWin(charaArray);
-					return;
-				}
-
-				Vector3[] outPos = OutPos;
-				if (outPos.Length != 1 && outPos.Length != 0)
-				{
-					FXZ difference = outPos[0] - outPos[1];
-					float distance = UnityEngine.Mathf.Min(5f, difference.magnitude);
-					int enemy = Record.IsEnemyAttack ? 1 : 0;
-					int other = enemy ^ 1;
-					FXZ diff = charaArray[enemy].Pos2D - charaArray[other].Pos2D;
-					if (distance * distance <= diff.sqrMagnitude)
-					{
-						LoadCurrentPos(charaArray);
-					}
-					else
-					{
-						FXZ direction = OutPos[other] - OutPos[enemy];
-						FXZ displacement = direction.normalized * distance;
-						OutPos[enemy] = OutPos[other] - displacement;
-						if (!SetFlying[enemy])
-						{
-							OutPos[enemy] = FXZEx.ToXHZ(OutPos[enemy]);
-						}
-
-						if (!SetFlying[other])
-						{
-							OutPos[other] = FXZEx.ToXHZ(OutPos[other]);
-						}
-					}
-
-					SetFlying[0] = true;
-					SetFlying[1] = true;
-					Locate(charaArray, (LocationParams.LocateStyle)1);
-					return;
+					OutPos[other] = FXZEx.ToXHZ(OutPos[other]);
 				}
 			}
+
+			SetFlying[0] = true;
+			SetFlying[1] = true;
+			Locate(charaArray, (LocationParams.LocateStyle)1);
 		}
 
 		public void LocateForChainAttack(Character chain, Character[] chars, int attackHash, float chainAttackTime)
@@ -1874,7 +1791,7 @@ namespace Combat
 				charaArray[Side.ToGrandew(master)].transform.position -= right * push;
 			}
 
-			if (push <= 0f)
+			if (!(push > 0f))
 			{
 				return;
 			}

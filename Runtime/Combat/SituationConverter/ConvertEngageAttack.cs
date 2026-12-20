@@ -34,12 +34,12 @@ namespace Combat.SituationConverter
 				UnityEngine.Vector3 first = characters[0].transform.position;
 				characters = CombatWorld.Instance.Characters;
 				UnityEngine.Vector3 second = characters[1].transform.position;
-				if (UnityEngine.Mathf.Abs(first.y - second.y) < 2.5f)
+				if (UnityEngine.Mathf.Abs(first.y - second.y) >= 2.5f)
 				{
-					return CameraPosition.SideNear;
+					return CameraPosition.SideHigh;
 				}
 
-				return CameraPosition.SideHigh;
+				return CameraPosition.SideNear;
 			}
 
 			if (situation == CameraSituation.DragonChange)

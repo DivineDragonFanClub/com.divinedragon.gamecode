@@ -21,10 +21,16 @@ namespace Combat
 		}
 
 		private Character _cp;
+		[Header("デフォルト最高速度(km/h)")]
 		public float MaxRunSpeedKMPS;
+		[Header("最高速度になるまでにかかる秒数")]
 		public float TimeToMaxSpeed;
+		[Header("最高速度から完全停止までにかかる秒数")]
 		public float TimeToZero;
+		[Header("高さの追従を滑らかにする比率（大きいほど滑らか）")]
+		[Range(0f, 0.99f)]
 		public float HeightSmoothRatio;
+		[Header("段差移動で補間が効く最大高さ")]
 		public float StairInterpolationLimit;
 		public float MaxRunSpeed { get; private set; }
 
@@ -208,12 +214,12 @@ namespace Combat
 			float dt = AdvanceTimeAndGetDT();
 			float maxRunSpeed = MaxRunSpeed;
 			float velocity = m_Velocity + dt * Acceleration;
-			if (velocity <= maxRunSpeed)
+			if (velocity > maxRunSpeed)
 			{
-				maxRunSpeed = velocity;
+				velocity = maxRunSpeed;
 			}
 
-			m_Velocity = maxRunSpeed;
+			m_Velocity = velocity;
 			transform.position += transform.forward * (dt * m_Velocity);
 		}
 
@@ -241,7 +247,6 @@ namespace Combat
 			UnityEngine.Vector3 position = trans.position;
 			UnityEngine.Vector3 forward = transform.forward;
 			float distance = dt * m_Velocity;
-			// Ghidra 0x71025E6C80: position + forward * distance (the decomp swapped position.x/z, Céline flipped every frame)
 			trans.position = new UnityEngine.Vector3(position.x + forward.x * distance, position.y + forward.y * distance, position.z + forward.z * distance);
 		}
 
@@ -274,7 +279,7 @@ namespace Combat
 				return remaining / MaxRunSpeed;
 			}
 
-			if (remaining <= 0f)
+			if (!(remaining > 0f))
 			{
 				return -0.033333335f;
 			}
@@ -286,7 +291,7 @@ namespace Combat
 				float next = velocity + maxSpeed / TimeToMaxSpeed * 0.033333335f;
 				time += 0.033333335f;
 				velocity = maxSpeed;
-				if (next <= maxSpeed)
+				if (!(next > maxSpeed))
 				{
 					velocity = next;
 				}

@@ -50,8 +50,7 @@ namespace Combat
 				}
 				else
 				{
-					// Blob <PrivateImplementationDetails>.9CE72628 from global-metadata.dat (decomp printed { DamageHigh, DamageMidDU, DamageMidUD })
-					hash = animSet.SelectRandom(0, new int[3] { Hash.DamageMidB, Hash.DamageMidDU, Hash.DamageMidUD });
+					hash = animSet.SelectRandom(0, Hash.DamageMidB, Hash.DamageMidDU, Hash.DamageMidUD);
 				}
 
 				if (hash == 0)

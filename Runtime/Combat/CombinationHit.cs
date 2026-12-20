@@ -10,7 +10,7 @@ namespace Combat
 		public int AttackHash { get; private set; }
 		public PlayFlags PlayFlags { get; private set; }
 		public float WaitTimeToAttack { get; private set; }
-		public float PlaybackRate { get; private set; }
+		public float PlaybackRate { get; private set; } = 1f;
 		public float WorldHitTime { get; private set; }
 		public Character CP { get; private set; }
 		public float AnimStartTime { get; private set; }
@@ -45,7 +45,7 @@ namespace Combat
 			if (CP.WeaponStyle == WeaponStyle.Magic || CP.WeaponStyle == WeaponStyle.Shoot)
 			{
 				LaunchBehaviour launcher = CP.Launcher;
-				if (launcher != null)
+				if ((object)launcher != null)
 				{
 					flyingTime = launcher.FlyingTime;
 				}
@@ -58,14 +58,14 @@ namespace Combat
 			AttackHash = signal.StateHash;
 			PlaybackRate = rate;
 			float wait;
-			if (1f <= rate)
-			{
-				wait = 0f;
-			}
-			else
+			if (rate < 1f)
 			{
 				wait = remainTime - animTime;
 				PlaybackRate = 1f;
+			}
+			else
+			{
+				wait = 0f;
 			}
 
 			WaitTimeToAttack = wait;
@@ -143,7 +143,7 @@ namespace Combat
 
 				AnimStartTime = item2.ForwardCancel;
 				AnimHitTime = item2.Score;
-				if (!(remainTime <= AnimHitTime - AnimStartTime))
+				if (AnimHitTime - AnimStartTime < remainTime)
 				{
 					return item2;
 				}
@@ -159,7 +159,7 @@ namespace Combat
 
 				AnimStartTime = item3.RushForwardCancel;
 				AnimHitTime = item3.Score;
-				if (!(remainTime <= AnimHitTime - AnimStartTime))
+				if (AnimHitTime - AnimStartTime < remainTime)
 				{
 					return item3;
 				}
@@ -172,7 +172,7 @@ namespace Combat
 			float GetHitOrShootOrMagicHitTime(PrefetchedSignal store)
 			{
 				float hitTime = store.HitOrShootTime;
-				if (hitTime <= 0f)
+				if (!(hitTime > 0f))
 				{
 					hitTime = 0f;
 					if (!(magic == null))
@@ -196,7 +196,7 @@ namespace Combat
 				onHitFunc(CP);
 			};
 			float waitTime = WaitTimeToAttack;
-			if (waitTime <= 0f)
+			if (!(waitTime > 0f))
 			{
 				CP.Play(AttackHash, PlayFlags, -1f, -1f);
 				CP.Timespace.PerAnimationPlaybackRate = PlaybackRate;
@@ -239,7 +239,6 @@ namespace Combat
 
 		public CombinationHit()
 		{
-			PlaybackRate = 1f;
 		}
 	}
 }

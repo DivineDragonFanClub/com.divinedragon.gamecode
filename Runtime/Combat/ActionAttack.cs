@@ -179,18 +179,13 @@ namespace Combat
 								farRange = Mathf.Min(farRange, 10f);
 							}
 
-							if (farRange < distance || distance < nearRange)
+							if (!(distance <= farRange && nearRange <= distance))
 							{
-								if (nearRange <= distance)
+								if (!(distance < nearRange))
 								{
 									if (farRange < distance)
 									{
-										float target = distance - 1f;
-										if (farRange + 1f <= distance)
-										{
-											target = farRange;
-										}
-
+										float target = farRange + 1f > distance ? distance - 1f : farRange;
 										bool fromMaxSpeed = Side.IsChainAtk(CP.Side) || (CP.Record.CombatStyle.Any(CombatStyle.RunStart) && m_Phase.detail.Any(Phase.Detail.FirstAttack));
 										float wallDistance;
 										float blockDistance;
@@ -651,72 +646,142 @@ namespace Combat
 				return;
 			}
 
-			Character damager = CP.Enemy;
-			Character target = CP;
-			ActionDamage action = null;
-			if (damager)
+			Vector3 ForecastDropOffset(CombatWorld w)
 			{
-				action = new ActionDamage(CP, damager, CP.Phase, ev);
-				damager.FSM.AddFirst(action);
-				target = damager;
+				if (!CombatStyleExMethods.Any(w.Record.CombatStyle, CombatStyle.EngageAttack))
+				{
+					Character damager = m_Phase.Damager;
+					Vector3 fallPos = damager.PlayingStore.WorldDieFallPos(damager.transform, 1);
+					Vector3 position = damager.transform.position;
+					float[] table = ExpansionOffset2D.XY;
+					for (int i = 0; i < table.Length; i += 2)
+					{
+						Vector3 candidate = new Vector3(fallPos.x + table[i], fallPos.y, fallPos.z + table[i + 1]);
+						if (!Physics.CheckSphere(candidate, 1f, Layer.Mask.Border))
+						{
+							bool isFlat;
+							FXZEx.ToWideABCD(candidate, out isFlat);
+							if (isFlat)
+							{
+								float dx = candidate.x - fallPos.x;
+								float dy = candidate.y - fallPos.y;
+								float dz = candidate.z - fallPos.z;
+								Vector3 check = new Vector3(position.x + dx, position.y + dy, position.z + dz);
+								if (!Physics.CheckSphere(check, 0.7f, Layer.Mask.Border))
+								{
+									return new Vector3(dx, dy, dz);
+								}
+							}
+						}
+					}
+				}
+
+				return Vector3.zero;
+			}
+
+			void MoveAllCharacters(ref Vector3 offset)
+			{
+				if (Kaneko.IsZero(offset))
+				{
+					return;
+				}
+
+				Character damager = m_Phase.Damager;
+				Vector3 before = damager.transform.position;
+				foreach (Character chr in world.Characters)
+				{
+					if (chr)
+					{
+						Vector3 pos = chr.transform.position;
+						chr.transform.position = chr.ToXHZ(new Vector3(pos.x + offset.x, pos.y + offset.y, pos.z + offset.z));
+						chr.Move.Stabilize();
+					}
+				}
+
+				offset.y = damager.transform.position.y - before.y;
+			}
+
+			Character enemy = CP.Enemy;
+			Character target = CP;
+			ActionDamage damage;
+			if (enemy)
+			{
+				Phase phase = target.Phase;
+				damage = new ActionDamage(target, enemy, phase, ev);
+				enemy.FSM.AddFirst(damage);
+				target = enemy;
 			}
 			else
 			{
 				HUDPopupGroup.DamagePopup(m_Phase);
+				damage = null;
 			}
 
 			Vector3 offset = Vector3.zero;
-			bool isFinished = false;
-			if (!ev.HitIsDummy() && m_Phase.detail.Any(Phase.Detail.LastAttack) && m_Phase.IsDeadSomeone())
+			bool finished;
+			if (SignalArgsReaderWriter_Hit.HitIsDummy(ev))
 			{
-				switch (record.FinishStyle)
-				{
-					case FinishStyle.EnemyBossKilled:
-						if (!m_Phase.IsStandingDie)
-						{
-							offset = ForecastDropOffset(world);
-							MoveAllCharacters(ref offset);
-						}
-
-						CameraManager.Instance.UpdateSituation(CameraSituation.DeadBoss, false);
-						isFinished = true;
-						break;
-					case FinishStyle.PlayerKilled:
-						if (!m_Phase.IsStandingDie)
-						{
-							offset = ForecastDropOffset(world);
-							MoveAllCharacters(ref offset);
-						}
-
-						CameraManager.Instance.UpdateSituation(CameraSituation.DeadPlayer, false);
-						isFinished = true;
-						break;
-				}
+				finished = false;
 			}
-
-			if (action != null)
+			else if (!m_Phase.detail.Any(Phase.Detail.LastAttack) || !m_Phase.IsDeadSomeone())
 			{
-				action.RunLyingWhenDie();
+				finished = false;
 			}
-
-			Vector3 hitDir = Vector3.zero;
-			SlashType slashType;
-			if (CP.Magic == null || CP.WeaponStyle == WeaponStyle.Special)
+			else
 			{
-				if (ev != null)
+				FinishStyle finishStyle = record.FinishStyle;
+				if (finishStyle == FinishStyle.EnemyBossKilled)
 				{
-					hitDir = CP.transform.TransformDirection(ev.HitSlashDir());
-					if (hitDir.IsZero())
+					if (!m_Phase.IsStandingDie)
 					{
-						hitDir = Vector3.down;
+						offset = ForecastDropOffset(world);
+						MoveAllCharacters(ref offset);
 					}
 
-					slashType = ev.HitSlashType();
+					App.SingletonMonoBehaviour<CameraManager>.Instance.UpdateSituation(CameraSituation.DeadBoss, false);
+					finished = true;
+				}
+				else if (finishStyle == FinishStyle.PlayerKilled)
+				{
+					if (!m_Phase.IsStandingDie)
+					{
+						offset = ForecastDropOffset(world);
+						MoveAllCharacters(ref offset);
+					}
+
+					App.SingletonMonoBehaviour<CameraManager>.Instance.UpdateSituation(CameraSituation.DeadPlayer, false);
+					finished = true;
 				}
 				else
 				{
-					hitDir = CP.WorldHitDir;
+					finished = false;
+				}
+			}
+
+			if (damage != null)
+			{
+				damage.RunLyingWhenDie();
+			}
+
+			Vector3 slashDir = Vector3.zero;
+			SlashType slashType;
+			Magic magic = CP.Magic;
+			if (magic == null || CP.WeaponStyle == WeaponStyle.Special)
+			{
+				if (ev == null)
+				{
+					slashDir = CP.WorldHitDir;
 					slashType = SlashType.Sting;
+				}
+				else
+				{
+					slashDir = CP.transform.TransformDirection(SignalArgsReaderWriter_Hit.HitSlashDir(ev));
+					if (Kaneko.IsZero(slashDir))
+					{
+						slashDir = Vector3.down;
+					}
+
+					slashType = SignalArgsReaderWriter_Hit.HitSlashType(ev, null);
 				}
 			}
 			else
@@ -724,7 +789,8 @@ namespace Combat
 				slashType = SlashType.Magic;
 			}
 
-			Vector3 hitPos = target.Joint.lookAt_loc_position + offset;
+			CharacterJoint joint = target.Joint;
+			Vector3 hitPos = new Vector3(joint.lookAt_loc_position.x + offset.x, joint.lookAt_loc_position.y + offset.y, joint.lookAt_loc_position.z + offset.z);
 			if (slashType == SlashType.Magic)
 			{
 				if (ev != null)
@@ -734,9 +800,9 @@ namespace Combat
 			}
 			else
 			{
-				TR tr = new TR(hitPos, hitDir);
+				TR tr = new TR(hitPos, slashDir);
 				target.Effect.CreateHit(tr, slashType, m_Phase.DamageEffectLevel);
-				if (!ev.HitIsDummy())
+				if (!SignalArgsReaderWriter_Hit.HitIsDummy(ev))
 				{
 					Character grandew = CP.Grandew;
 					if (grandew)
@@ -744,27 +810,27 @@ namespace Combat
 						PrivateEffectCatalog catalog = grandew.Builder.PrivateEffectCatalog;
 						if (catalog)
 						{
-							GameObject syncHitEffect = catalog.SyncHitEffect;
-							if (syncHitEffect)
+							GameObject syncHit = catalog.SyncHitEffect;
+							if (syncHit)
 							{
-								Vector4 plane = tr.position.ToWideABCD();
-								float floorY = tr.position.y - 2f;
-								if (plane.w < floorY)
+								Vector4 wide = FXZEx.ToWideABCD(tr.position);
+								float limit = tr.position.y - 2f;
+								if (wide.w < limit)
 								{
-									plane = new Vector4(0f, 1f, 0f, floorY);
+									wide = new Vector4(0f, 1f, 0f, limit);
 								}
 
-								tr.position.y = plane.w;
-								Vector3 normal = plane;
+								tr.position.y = wide.w;
+								Vector3 normal = wide;
 								tr.rotation = Kaneko.QuaternionFromNormal(normal);
-								target.Effect.CreatePairingHit(syncHitEffect, tr);
+								target.Effect.CreatePairingHit(syncHit, tr);
 							}
 						}
 					}
 				}
 			}
 
-			if (ev.HitIsDummy())
+			if (SignalArgsReaderWriter_Hit.HitIsDummy(ev))
 			{
 				return;
 			}
@@ -774,23 +840,49 @@ namespace Combat
 				target.Effect.CreateEfficacyHit();
 			}
 
-			float hitStopTime = HitStopUtility.CalcHitStopBaseTime(m_Phase) * ev.HitstopScaleAsFloat();
-			if ((record.CombatStyle.All(CombatStyle.ChainAttack | CombatStyle.EngageAttack) && Side.ToGrandewChr(m_Phase.AttackSide) == null) || record.FinishStyle == FinishStyle.LastBossKilled)
+			float hitStopTime = HitStopUtility.CalcHitStopBaseTime(m_Phase) * SignalArgsReaderWriter_Hit.HitstopScaleAsFloat(ev);
+			bool toLast;
+			if (CombatStyleExMethods.All(record.CombatStyle, CombatStyle.EngageAttack | CombatStyle.ChainAttack) && Side.ToGrandewChr(m_Phase.AttackSide) == null)
+			{
+				toLast = true;
+			}
+			else
+			{
+				toLast = record.FinishStyle == FinishStyle.LastBossKilled;
+			}
+
+			bool bossKilled = false;
+			if (toLast)
 			{
 				if (m_Phase.IsLastAttack)
 				{
 					target.DoLater(0.25f, () => App.Fade.FadeOut(App.Fade.Layer.Combat, Color.white, 1.5f)).AddTo(m_ActionDisposer);
 					m_ChainAttackTimeout = 10f;
 					m_TimeToNext = 1.75f;
-					isFinished = true;
+					bossKilled = true;
+				}
+				else if (finished)
+				{
+					bossKilled = true;
 				}
 			}
-			else if (!m_Phase.IsDeadSomeone() && m_Phase.detail.Any(Phase.Detail.Smash) && !isFinished)
+			else if (!m_Phase.IsDeadSomeone() && m_Phase.detail.Any(Phase.Detail.Smash))
 			{
-				hitStopTime *= 2f;
+				if (!finished)
+				{
+					hitStopTime += hitStopTime;
+				}
+				else
+				{
+					bossKilled = true;
+				}
+			}
+			else if (finished)
+			{
+				bossKilled = true;
 			}
 
-			if (isFinished)
+			if (bossKilled)
 			{
 				CombatTimespace timespace = CombatWorld.Instance.Timespace;
 				timespace.MultiplyToWorldTimeScale(timespace.BossKilledTimeScale, timespace.BossKilledTimeScaleDuration);
@@ -803,58 +895,8 @@ namespace Combat
 				if (damaged)
 				{
 					world.Timespace.HitStop.Start(hitStopTime);
-					CameraManager.Instance.StartShake(1f, damaged.Pos3D, m_Phase.IsCritical);
+					App.SingletonMonoBehaviour<CameraManager>.Instance.StartShake(1f, damaged.Pos3D, m_Phase.IsCritical);
 				}
-			}
-
-			Vector3 ForecastDropOffset(CombatWorld world)
-			{
-				if (!world.Record.CombatStyle.Any(CombatStyle.EngageAttack))
-				{
-					Character dropChr = m_Phase.Damager;
-					Vector3 fallPos = dropChr.PlayingStore.WorldDieFallPos(dropChr.transform, 1);
-					Vector3 currentPos = dropChr.transform.position;
-					float[] xy = ExpansionOffset2D.XY;
-					for (int i = 0; i < xy.Length; i += 2)
-					{
-						Vector3 candidate = new Vector3(fallPos.x + xy[i], fallPos.y, fallPos.z + xy[i + 1]);
-						if (!Physics.CheckSphere(candidate, 1f, Layer.Mask.Border))
-						{
-							candidate.ToWideABCD(out bool isFlat);
-							if (isFlat)
-							{
-								Vector3 dropOffset = candidate - fallPos;
-								if (!Physics.CheckSphere(currentPos + dropOffset, 0.7f, Layer.Mask.Border))
-								{
-									return dropOffset;
-								}
-							}
-						}
-					}
-				}
-
-				return Vector3.zero;
-			}
-
-			void MoveAllCharacters(ref Vector3 moveOffset)
-			{
-				if (moveOffset.IsZero())
-				{
-					return;
-				}
-
-				Character dropChr = m_Phase.Damager;
-				Vector3 before = dropChr.transform.position;
-				foreach (Character chr in world.Characters)
-				{
-					if (chr)
-					{
-						chr.transform.position = chr.ToXHZ(chr.transform.position + moveOffset);
-						chr.Move.Stabilize();
-					}
-				}
-
-				moveOffset.y = dropChr.transform.position.y - before.y;
 			}
 		}
 
@@ -886,7 +928,7 @@ namespace Combat
 
 			var fsm = CP.FSM;
 			var node = fsm.StateList.First.Next;
-			if (node != null && node.Value is ActionPostAttackBackstep)
+			if (node.Value is ActionPostAttackBackstep)
 			{
 				fsm.StateList.Remove(node);
 			}
@@ -907,7 +949,7 @@ namespace Combat
 				CombatWorld.Instance.Observable.OnHitstopEnd.FirstOrDefault().Subscribe(delegate (Unit _)
 				{
 					CP.Play(0x790d6c2a, (PlayFlags)0, -1f, -1f);
-					CP.Signal.Subject武器軌跡終.OnNext(null); // Ghidra: Combat.ActionAttack$$<Guard>b__28_0 reads CharacterSignal+0x120 (Subject武器軌跡終)
+					CP.Signal.Subject手綱.OnNext(null);
 					Character grandew = CP.Grandew;
 					if (grandew)
 					{
@@ -915,7 +957,7 @@ namespace Combat
 						if (animSet != null && animSet.Has(0x790d6c2a))
 						{
 							grandew.Play(0x790d6c2a, (PlayFlags)0, -1f, -1f);
-							grandew.Signal.Subject武器軌跡終.OnNext(null); // Ghidra: Combat.ActionAttack$$<Guard>b__28_0 reads CharacterSignal+0x120 (Subject武器軌跡終)
+							grandew.Signal.Subject手綱.OnNext(null);
 						}
 					}
 				}).AddTo(m_ActionDisposer);

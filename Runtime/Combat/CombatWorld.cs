@@ -6,6 +6,7 @@ using UnityEngine;
 
 namespace Combat
 {
+	[RequireComponent(typeof(CombatTimespace))]
 	[DisallowMultipleComponent]
 	public sealed class CombatWorld : MonoBehaviour
 	{
@@ -173,7 +174,7 @@ namespace Combat
 			s_this = null;
 			CustomRP.Settings.SetCustomEV((CustomRP.Settings.CustomEVType)0, 0f);
 			Kaneko.Shutdown();
-			CombatWorldDisposer.Dispose();
+			CombatWorldDisposer.Shutdown();
 		}
 
 		public static bool IsFromGame()
@@ -323,7 +324,7 @@ namespace Combat
 			}
 
 			Record.Location.Locate(chrs, default(LocationParams.LocateStyle));
-			for (int i = 0; i < 8; i++)
+			for (int i = 0; i < 4; i++)
 			{
 				if (CharaDragonic[Side.ToMaster(i)] == null)
 				{
@@ -337,8 +338,7 @@ namespace Combat
 				}
 				else
 				{
-					UnityEngine.Vector3 position = chrs[i].transform.position;
-					CharaDragonic[i].transform.position = position;
+					CharaDragonic[i].transform.position = chrs[i].transform.position;
 					CharaDragonic[i].transform.forward = chrs[i].transform.forward;
 				}
 			}
@@ -597,13 +597,7 @@ namespace Combat
 
 		public static void DeleteCombatEffectInstance仮()
 		{
-			EffectCatalog catalog = UnityEngine.Object.FindObjectOfType<EffectCatalog>();
-			if (catalog == null)
-			{
-				return;
-			}
-
-			Kaneko.Destroy(catalog.gameObject);
+			deleteInstance<EffectCatalog>();
 		}
 
 		private static void createInstance(string name)
@@ -615,13 +609,13 @@ namespace Combat
 		private static void deleteInstance<T>()
 			where T : Component
 		{
-			T instance = UnityEngine.Object.FindObjectOfType<T>();
-			if (instance == null)
+			T val = UnityEngine.Object.FindObjectOfType<T>();
+			if (val == null)
 			{
 				return;
 			}
 
-			instance.gameObject.Destroy();
+			Kaneko.Destroy(val.gameObject);
 		}
 
 		public static (Character, Phase) GetChrAndPhase()

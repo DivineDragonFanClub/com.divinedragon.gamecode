@@ -49,7 +49,7 @@ namespace Combat
 			get
 			{
 				float sqr = x * x + z * z;
-				if (sqr < 1.1920929E-07f)
+				if (sqr < 1.1920930E-07f)
 				{
 					return new FXZ(1f, 0f);
 				}
@@ -78,7 +78,7 @@ namespace Combat
 
 		public static bool operator !=(FXZ A, FXZ B)
 		{
-			return 1.1920929E-07f < Mathf.Abs(B.z - A.z) || 1.1920929E-07f < Mathf.Abs(B.x - A.x);
+			return !(Mathf.Abs(B.z - A.z) <= 1.1920930E-07f) || !(Mathf.Abs(B.x - A.x) <= 1.1920930E-07f);
 		}
 
 		public static FXZ operator +(FXZ A, FXZ B)
@@ -182,13 +182,13 @@ namespace Combat
 			float dx = B.x - A.x;
 			float dz = B.z - A.z;
 			float sqr = dx * dx + dz * dz;
-			if (sqr >= 1.1920929E-07f)
+			if (sqr < 1.1920930E-07f)
 			{
-				float inv = 1f / Mathf.Sqrt(sqr);
-				return new FXZ(dx * inv, dz * inv);
+				return new FXZ(1f, 0f);
 			}
 
-			return new FXZ(1f, 0f);
+			float inv = 1f / Mathf.Sqrt(sqr);
+			return new FXZ(dx * inv, dz * inv);
 		}
 
 		public static float Dot(FXZ A, FXZ B)
@@ -213,12 +213,12 @@ namespace Combat
 				return 0f;
 			}
 
-			if (Mathf.Epsilon + -1f < dot)
+			if (dot <= Mathf.Epsilon + -1f)
 			{
-				return Mathf.Acos(dot);
+				return 3.1415927f;
 			}
 
-			return 3.1415927f;
+			return Mathf.Acos(dot);
 		}
 
 		public static float Angle360(FXZ A, FXZ B)
@@ -231,7 +231,7 @@ namespace Combat
 			float dot = A.x * B.x + A.z * B.z;
 			float ax = A.x;
 			float az = A.z;
-			if (dot < 1f - Mathf.Epsilon)
+			if (!(dot >= 1f - Mathf.Epsilon))
 			{
 				if (dot <= Mathf.Epsilon + -1f)
 				{
@@ -260,7 +260,7 @@ namespace Combat
 		public void Normalize()
 		{
 			float sqr = x * x + z * z;
-			if (sqr < 1.1920929E-07f)
+			if (sqr < 1.1920930E-07f)
 			{
 				x = 1f;
 				z = 0f;

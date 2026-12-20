@@ -4,17 +4,19 @@ using UnityEngine;
 
 namespace Combat
 {
+	[DefaultExecutionOrder(-470)]
 	[DisallowMultipleComponent]
 	public abstract class ReinsController : MonoBehaviour
 	{
 		private Character _cp;
 		private bool m_bInitialized;
 		private Vector3 m_LastPos;
-		public List<string> names;
+		public List<string> names = new List<string>();
+		[Range(0f, 1f)]
 		public float Weight;
-		private Transform[] transforms;
-		public Vector3 WorldOffset;
-		public bool FrameLatencyCompensation;
+		private Transform[] transforms = new Transform[2];
+		public Vector3 WorldOffset = new Vector3(0f, 0.025f, 0f);
+		public bool FrameLatencyCompensation = true;
 		private Character CP
 		{
 			get
@@ -71,7 +73,7 @@ namespace Combat
 				return;
 			}
 
-			if (0.01f <= Weight)
+			if (!(Weight < 0.01f))
 			{
 				Vector3 pa = a.position;
 				Vector3 pb = b.position;
@@ -106,12 +108,6 @@ namespace Combat
 
 		protected ReinsController()
 		{
-			names = new List<string>();
-			transforms = new Transform[2];
-			WorldOffset.z = 0f;
-			WorldOffset.x = 0f;
-			WorldOffset.y = 0.025f;
-			FrameLatencyCompensation = true;
 		}
 	}
 }

@@ -48,7 +48,7 @@ namespace Combat
 				}
 
 				CharacterIKAim component = ghr.GetComponent<CharacterIKAim>();
-				if (component != null)
+				if ((object)component != null)
 				{
 					component.AimOn();
 				}

@@ -2,14 +2,13 @@ namespace Combat.SituationConverter
 {
 	public class ConvertChainAttack : BaseConverter
 	{
-		private int m_LastChainAttackID;
+		private int m_LastChainAttackID = -1;
 		private bool m_IsEnemyEngageAttack;
 		private bool m_IsChainBegun;
 		private bool m_IsAttacking;
 		private bool m_IsChainFinished;
 		public ConvertChainAttack(CameraDataSet data) : base(data)
 		{
-			m_LastChainAttackID = -1;
 			m_IsEnemyEngageAttack = data.Record.IsEnemyAttack && data.Record.CombatStyle.Any(CombatStyle.EngageAttack);
 			m_IsChainBegun = false;
 			m_IsChainFinished = false;
@@ -23,7 +22,7 @@ namespace Combat.SituationConverter
 			{
 				if (Side.IsChainAtk(DataSet.Record.AttackRight) && CombatWorld.Instance.Skip.IsSkipped)
 				{
-					UnityEngine.Debug.LogWarning("チェインアタック中にスキップされたので、チェインアタック用カメラ処理を無効化!");
+					UnityEngine.Debug.LogWarning("チェインアタック中にスキップされたので、チェインアタック用カメラ処理を無効化。");
 					m_IsChainFinished = true;
 				}
 
@@ -93,6 +92,25 @@ namespace Combat.SituationConverter
 			}
 
 			m_IsAttacking = false;
+			return DamageCam();
+		}
+
+		private CameraPosition AttackCam()
+		{
+			int id;
+			do
+			{
+				id = App.Random.Combat.GetMinMax(0, 2);
+			}
+			while (id == m_LastChainAttackID);
+			m_LastChainAttackID = id;
+			CameraPosition position = (CameraPosition)(id + 901);
+			DataSet.Switch[position].SetInverse(DataSet.Record.IsEnemyAttack, m_IsEnemyEngageAttack);
+			return position;
+		}
+
+		private CameraPosition DamageCam()
+		{
 			if (m_LastChainAttackID == 0)
 			{
 				if (!CombatWorld.Instance.Characters[DataSet.Record.AttackRight].Builder.IsBrawl)
@@ -111,7 +129,7 @@ namespace Combat.SituationConverter
 			if (m_LastChainAttackID == 2)
 			{
 				Character character = CombatWorld.Instance.Characters[DataSet.Record.AttackRight];
-				CharacterBuilder builder = character == null ? null : character.Builder;
+				CharacterBuilder builder = character?.Builder;
 				if (builder != null && builder.IsBrawl && (builder.Appearance == null || !builder.Appearance.IsBigDragon))
 				{
 					bool isPlayerSide = Side.IsPlayerSide(DataSet.Record.AttackRight);
@@ -127,20 +145,6 @@ namespace Combat.SituationConverter
 			}
 
 			return DataSet.Switch.CurrentCamera;
-		}
-
-		private CameraPosition AttackCam()
-		{
-			int id;
-			do
-			{
-				id = App.Random.Combat.GetMinMax(0, 2);
-			}
-			while (id == m_LastChainAttackID);
-			m_LastChainAttackID = id;
-			CameraPosition position = (CameraPosition)(id + 901);
-			DataSet.Switch[position].SetInverse(DataSet.Record.IsEnemyAttack, m_IsEnemyEngageAttack);
-			return position;
 		}
 	}
 }

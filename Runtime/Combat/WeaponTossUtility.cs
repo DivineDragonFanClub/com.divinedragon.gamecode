@@ -101,13 +101,13 @@ namespace Combat
 					CP.Observable.OnWeaponDropped.OnNext((CP, frac));
 				});
 				Vector3 direction = CP.Enemy.Dir2D;
-				Vector3 force = Vector3.Normalize(direction + Vector3.up + Vector3.up);
+				Vector3 force = Vector3.Normalize(direction + Vector3.up * 2f);
 				Rigidbody rigidbody = frac.GetComponent<Rigidbody>();
 				rigidbody.AddForce(force * power, ForceMode.Impulse);
 				Vector3 insideUnitSphere = App.Random.Combat.insideUnitSphere;
 				float num = power * 0.25f;
 				rigidbody.maxAngularVelocity = 25.132742f;
-				rigidbody.angularVelocity = new Vector3(num * insideUnitSphere.x * 25.132742f, num * insideUnitSphere.y * 25.132742f, num * insideUnitSphere.z * 25.132742f);
+				rigidbody.angularVelocity = insideUnitSphere * 25.132742f * num;
 			}
 		}
 

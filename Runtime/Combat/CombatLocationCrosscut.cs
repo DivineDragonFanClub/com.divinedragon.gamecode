@@ -31,7 +31,7 @@ namespace Combat
 					if (LocateForSolo(SideAtk, i))
 					{
 						FXZ diff = RoughPos[SideAtk] - RoughPos[SideDmg];
-						if (diff.sqrMagnitude >= 16f)
+						if (!(diff.sqrMagnitude < 16f))
 						{
 							IsCalculated = true;
 							return;

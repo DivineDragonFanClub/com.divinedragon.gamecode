@@ -2,19 +2,10 @@ namespace Combat.SituationConverter
 {
 	public class ConvertShoot : ConverterWithUt
 	{
-		private readonly CameraPosition[] CameraList;
-		private int m_LastUnused;
+		private readonly CameraPosition[] CameraList = new CameraPosition[4] { CameraPosition.BehindPlayer, CameraPosition.BehindEnemy, CameraPosition.BehindPlayerHigh, CameraPosition.Bird };
+		private int m_LastUnused = -1;
 		public ConvertShoot(CameraDataSet data) : base(data)
 		{
-			// Blob <PrivateImplementationDetails>.D6043EDF from global-metadata.dat (decomp printed { BehindPlayer, BehindPlayerLong, BehindPlayerHigh, BehindPlayerLookup })
-			CameraList = new CameraPosition[4]
-			{
-				CameraPosition.BehindPlayer,
-				CameraPosition.BehindEnemy,
-				CameraPosition.BehindPlayerHigh,
-				CameraPosition.Bird
-			};
-			m_LastUnused = -1;
 		}
 
 		protected override CameraPosition OnBegin()
@@ -44,8 +35,21 @@ namespace Combat.SituationConverter
 				return (IsOnDamage == Side.IsPlayerSide(AtkSide)) ? CameraPosition.CrosscutEnemy : CameraPosition.CrosscutPlayer;
 			}
 
-			// Blob <PrivateImplementationDetails>.B2975FDC / .DE3E0EC5 from global-metadata.dat (decomp printed { 40, 30, 20, 10 } / { 10, 20, 30, 40 })
-			int[] ratioTable = IsPlayerAttack ? new int[4] { 10, 2, 3, 0 } : new int[4] { 5, 8, 1, 0 };
+			int[] ratioTable = IsPlayerAttack ? new int[4]
+			{
+				10,
+				2,
+				3,
+				0
+			}
+
+			: new int[4]
+			{
+				5,
+				8,
+				1,
+				0
+			};
 			return CameraList[App.Random.Combat.GetIndex(ratioTable)];
 		}
 
@@ -68,8 +72,21 @@ namespace Combat.SituationConverter
 				return CameraPosition.NoSpecific;
 			}
 
-			// Blob <PrivateImplementationDetails>.AF04B3CA / .EF41D6E3 from global-metadata.dat (decomp printed { 40, 30, 20, 10 } / { 10, 20, 30, 40 })
-			int[] ratioTable = IsPlayerAttack ? new int[4] { 10, 2, 3, 1 } : new int[4] { 7, 10, 2, 1 };
+			int[] ratioTable = IsPlayerAttack ? new int[4]
+			{
+				10,
+				2,
+				3,
+				1
+			}
+
+			: new int[4]
+			{
+				7,
+				10,
+				2,
+				1
+			};
 			return CameraList[App.Random.Combat.GetIndex(ratioTable)];
 		}
 

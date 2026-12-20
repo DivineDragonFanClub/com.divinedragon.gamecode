@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Combat
 {
+	[DefaultExecutionOrder(-1)]
 	[DisallowMultipleComponent]
 	internal sealed class CharacterLyingHorse : CharacterLying
 	{
@@ -83,9 +84,9 @@ namespace Combat
 			base.transform.SetTR(tr);
 			Vector3 hipPos = m_HumanRoot.position;
 			Vector3 pos;
-			pos.x = hipPos.z;
+			pos.x = hipPos.x;
 			pos.y = hipPos.y;
-			pos.z = hipPos.x;
+			pos.z = hipPos.z;
 			if (!m_IsCollide)
 			{
 				FXZ hipXZ = pos;
@@ -116,13 +117,13 @@ namespace Combat
 			}
 
 			Vector3 up = Vector3.up;
-			if (m_EndTime * 2f / 3f <= m_Time)
+			if (!(m_Time < m_EndTime * 2f / 3f))
 			{
 				Vector3 horsePos = m_HorseRoot.position;
 				Vector3 center;
-				center.x = horsePos.z;
+				center.x = horsePos.x;
 				center.y = horsePos.y;
-				center.z = horsePos.x;
+				center.z = horsePos.z;
 				up = center.ToWideABCD();
 			}
 

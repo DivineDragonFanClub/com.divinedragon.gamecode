@@ -36,6 +36,11 @@ namespace Combat.SituationConverter
 
 			m_State = State.Behindから初撃;
 			bool? isBigDragon = DataSet.Record.GameStatus[1]?.Appearance?.IsBigDragon;
+			if (isBigDragon == true)
+			{
+				return CameraPosition.BehindPlayerDragonize;
+			}
+
 			if (0.1f <= App.Random.Combat.GetF01())
 			{
 				return CameraPosition.BehindPlayerDragonize;
@@ -51,7 +56,6 @@ namespace Combat.SituationConverter
 				float value = App.Random.Combat.GetF01();
 				if (value < 0.15f)
 				{
-					// Blob <PrivateImplementationDetails>.F2738336 from global-metadata.dat (decomp printed { SideNear, SideLookup, SideHigh })
 					CameraPosition[] positions = new CameraPosition[3]
 					{
 						CameraPosition.BehindPlayer,
@@ -88,7 +92,6 @@ namespace Combat.SituationConverter
 
 		protected override CameraPosition OnUnusable()
 		{
-			// Blob <PrivateImplementationDetails>.6F2420AA from global-metadata.dat (decomp printed { BehindPlayer, BehindPlayerLong, BehindPlayerHigh, BehindPlayerLookup })
 			CameraPosition[] positions = new CameraPosition[4]
 			{
 				CameraPosition.BehindPlayer,

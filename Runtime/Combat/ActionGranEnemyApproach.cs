@@ -22,7 +22,7 @@ namespace Combat
 			if (m_WorldArrivalTime != 0f)
 			{
 				tr = CalcDamageTR(CP);
-				if (FXZ.SqrDistance(CP.Pos2D, tr.position) >= 2.25f)
+				if (!(FXZ.SqrDistance(CP.Pos2D, tr.position) < 2.25f))
 				{
 					MoveTo(tr.position);
 					return;

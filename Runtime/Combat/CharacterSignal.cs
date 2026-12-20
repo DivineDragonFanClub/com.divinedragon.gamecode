@@ -2,8 +2,6 @@ using System;
 using UniRx;
 using UnityEngine;
 
-// Signal receivers: each event X fires SubjectX (checked in main_200, e.g. ジャンプ 0x25E92E0 -> +0x68, パーティクル 0x25EBA40 -> +0x158).
-// The decomp wired 21 receivers to the wrong subject (jump, particles, camera, voice, afterimages...).
 namespace Combat
 {
 	[DisallowMultipleComponent]
@@ -141,7 +139,7 @@ namespace Combat
 			}
 
 			UnityEngine.Vector3 v = Quantizer.FItoVec3(ev.floatParameter, ev.intParameter);
-			UnityEngine.Vector3 offset = new UnityEngine.Vector3(v.x, v.z, v.y);
+			UnityEngine.Vector3 offset = new UnityEngine.Vector3(v.x, v.y, v.z);
 			CharacterNodeConstraint constraint = node.GetComponentInParent<CharacterNodeConstraint>();
 			if (constraint)
 			{
@@ -153,7 +151,7 @@ namespace Combat
 		{
 			if (CP != null && CP.Enemy != null && CP.Move != null)
 			{
-				return Subjectジャンプ.Subscribe(character => // Ghidra: Combat.CharacterSignal$$Subscribeジャンプ reads CharacterSignal+0x68 (Subjectジャンプ)
+				return Subjectジャンプ.Subscribe(character =>
 				{
 					if (character != null)
 					{

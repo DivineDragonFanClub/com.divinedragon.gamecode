@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Combat
 {
+	[DefaultExecutionOrder(-1)]
 	[DisallowMultipleComponent]
 	internal sealed class CharacterLyingPegasus : CharacterLying
 	{
@@ -32,7 +33,6 @@ namespace Combat
 		{
 			Vector3 pos = default(Vector3);
 			CharacterAnimset animSet = CP.Builder.Appearance.AnimSet;
-			// Blob <PrivateImplementationDetails>.04A643B3 from global-metadata.dat (decomp printed { DieB, DieL, DieR })
 			int stateNameHash = animSet.SelectInOrder(new int[3] { Hash.DieL, Hash.DieB, Hash.DieR });
 			m_WasHumanLanded = true;
 			Vector3 position = CP.Joint.c_trans_position;
@@ -77,7 +77,7 @@ namespace Combat
 				{
 					m_LastSafetyCTransXZ = position;
 					m_LastLookAtRideLoc = CP.Joint.lookAt_ride_loc.position;
-					if (Physics.CheckSphere(position, 0.8f, Layer.Mask.Ground))
+					if (Physics.CheckSphere(position, 0.8f, Layer.Mask.Border))
 					{
 						m_IsCollide = true;
 					}
@@ -149,22 +149,18 @@ namespace Combat
 
 		private void OnLandHuman()
 		{
-			App.GameSound.PostEvent("BodyLanding", CP.Sound.gameObject, null);
+			CP.Sound.Play("BodyLanding");
 			WeaponTossUtility.Toss(CP, 8f, false);
 			CP.PlayFacial(Hash.FacialPain, -1f);
 			CP.SignalObserver.GroundParticle(2, "c_hip_loc");
-			CameraManager cameraManager = App.SingletonMonoBehaviour<CameraManager>.Instance;
-			Vector3 position = CP.transform.position;
-			Vector3 sourcePos = position;
-			cameraManager.StartShake(1f, sourcePos, false);
+			App.SingletonMonoBehaviour<CameraManager>.Instance.StartShake(1f, CP.transform.position, false);
 		}
 
 		private void OnLandPegasus()
 		{
-			App.GameSound.PostEvent("BodyLanding_L", CP.Sound.gameObject);
+			CP.Sound.Play("BodyLanding_L");
 			CP.SignalObserver.GroundParticle(2, "c_hip_ride_jnt");
-			UnityEngine.Vector3 position = CP.transform.position;
-			App.SingletonMonoBehaviour<CameraManager>.Instance.StartShake(1f, position, false);
+			App.SingletonMonoBehaviour<CameraManager>.Instance.StartShake(1f, CP.transform.position, false);
 		}
 
 		public CharacterLyingPegasus()

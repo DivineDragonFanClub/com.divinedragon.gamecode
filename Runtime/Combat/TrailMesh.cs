@@ -107,12 +107,7 @@ namespace Combat
 			SendPosRot(num);
 			void SendPosRot(int index)
 			{
-				if (Zaxis.sqrMagnitude <= 0.0001)
-				{
-					JointsRoot[index].transform.position = PosRoot[index];
-					JointsTip[index].transform.position = PosTip[index];
-				}
-				else
+				if (Zaxis.sqrMagnitude > 0.0001f)
 				{
 					Vector3 forward;
 					forward.y = PosTip[index].y - PosRoot[index].y;
@@ -121,6 +116,11 @@ namespace Combat
 					Quaternion rotation = Quaternion.LookRotation(forward, Zaxis);
 					JointsRoot[index].SetPositionAndRotation(PosRoot[index], rotation);
 					JointsTip[index].SetPositionAndRotation(PosTip[index], rotation);
+				}
+				else
+				{
+					JointsRoot[index].transform.position = PosRoot[index];
+					JointsTip[index].transform.position = PosTip[index];
 				}
 			}
 		}

@@ -18,9 +18,14 @@ namespace Combat
 		private State ShootState { get; set; }
 		private LaunchBehaviour Lancher { get; set; }
 
+		[Header("開始直後の前のキャラのCenterからFollowへのベクトル")]
 		public Vector3 StartVector;
+		[Header("発射直前のキャラのCenterからFollowへのベクトル")]
 		public Vector3 HoldVector;
+		[Header("投擲物からFollowへのベクトル")]
 		public Vector3 BulletVector;
+		[Range(0f, 1f)]
+		[Header("命中後のカメラの慣性の強さ (数字が小さいほど早く止まる)")]
 		public float SpeedBrake;
 		private Vector3 m_LastSpeed;
 		internal override (Vector3, Vector3) GetPositionInfo()
@@ -67,7 +72,7 @@ namespace Combat
 								if (RuntimeAnimUtil.IsAttack(animatorStateInfo.fullPathHash))
 								{
 									LaunchBehaviour launcher = PosData.CharaArray[0].Launcher;
-									Lancher = launcher == null ? null : launcher.GetComponent<LaunchBehaviour>();
+									Lancher = launcher?.GetComponent<LaunchBehaviour>();
 									state = State.BeforeShoot;
 								}
 							}
@@ -79,7 +84,7 @@ namespace Combat
 
 				case State.BeforeShoot:
 				{
-					GameObject weapon = Lancher == null ? null : Lancher.WeaponInstance;
+					GameObject weapon = Lancher?.WeaponInstance;
 					if (weapon != null)
 					{
 						Vector3 diff = PosData.GetCenter(0) - Lancher.WeaponInstance.transform.position;
@@ -98,7 +103,7 @@ namespace Combat
 
 				case State.Shooting:
 				{
-					GameObject weapon = Lancher == null ? null : Lancher.WeaponInstance;
+					GameObject weapon = Lancher?.WeaponInstance;
 					if (weapon == null || Lancher.WorldHitTime - CombatTimespace.Time < 0f)
 					{
 						state = State.AfterShoot;
@@ -152,12 +157,12 @@ namespace Combat
 
 		private (Vector3, Vector3) GetPositionShooting()
 		{
-			PosData.GetCenter(1);
+			Vector3 center = PosData.GetCenter(1);
 			Vector3 position = Lancher.WeaponInstance.transform.position;
 			Vector3 offset = GetCombatVector(BulletVector);
 			Vector3 follow = BaseFollow;
 			m_LastSpeed = new Vector3(position.x + offset.x - follow.x, position.y + offset.y - follow.y, position.z + offset.z - follow.z);
-			return (default(Vector3), default(Vector3));
+			return (new Vector3(position.x + offset.x, position.y + offset.y, position.z + offset.z), center);
 		}
 
 		private (Vector3, Vector3) GetPositionAfterShoot()
@@ -185,7 +190,7 @@ namespace Combat
 		{
 			Vector3 normal = PosData.BattleNormalVector;
 			Vector3 up = Vector3.up;
-			return new Vector3(lookAtVector.x * normal.x + lookAtVector.y * up.x - lookAtVector.z * normal.z, lookAtVector.z * 0f + lookAtVector.x * normal.y + lookAtVector.y * up.y, lookAtVector.z * normal.x + lookAtVector.x * normal.z + lookAtVector.y * up.z);
+			return new Vector3(lookAtVector.x * normal.x + lookAtVector.y * up.x - lookAtVector.z * normal.z, lookAtVector.x * normal.y + lookAtVector.y * up.y + lookAtVector.z * 0f, lookAtVector.x * normal.z + lookAtVector.y * up.z + lookAtVector.z * normal.x);
 		}
 
 		public override void Activate()

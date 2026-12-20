@@ -169,7 +169,7 @@ namespace Combat
 			}
 
 			float height = Mathf.Abs(OutPos[SideAtk].y - OutPos[SideDmg].y);
-			if (height <= 6f && (height >= 1.5f || IsShootable(false)))
+			if (!(height > 6f) && (!(height < 1.5f) || IsShootable(false)))
 			{
 				FXZ dir = OutPos[1] - OutPos[0];
 				dir.Normalize();

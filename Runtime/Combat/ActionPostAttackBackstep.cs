@@ -48,7 +48,7 @@ namespace Combat
 					needFinish = true;
 				}
 
-				if (!needFinish && (m_Phase.IsComboToNext || CP.SqDistToEnemy2D >= 16f))
+				if (!needFinish && (m_Phase.IsComboToNext || !(CP.SqDistToEnemy2D < 16f)))
 				{
 					needFinish = true;
 				}

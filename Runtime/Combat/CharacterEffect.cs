@@ -14,6 +14,7 @@ namespace Combat
 			CharacterJoint joint = chr.Joint;
 			string stringParameter = ev.stringParameter;
 			Transform transform = joint[stringParameter];
+			bool isNull = transform == null;
 			return transform;
 		}
 
@@ -23,13 +24,14 @@ namespace Combat
 			if (particleSystem == null)
 			{
 				GameObject gameObject = ev.objectReferenceParameter as GameObject;
-				if (gameObject != null)
+				if (gameObject)
 				{
 					particleSystem = gameObject.GetComponent<ParticleSystem>();
 				}
 			}
 
-			return (particleSystem == null) ? null : particleSystem;
+			bool isNull = particleSystem == null;
+			return particleSystem;
 		}
 
 		public CharacterEffect(Character chr)
@@ -56,7 +58,7 @@ namespace Combat
 								{
 									if (particleSystem.name.StartsWith(name))
 									{
-										particleSystem.Stop(true);
+										particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 										return;
 									}
 								}
@@ -72,7 +74,7 @@ namespace Combat
 										{
 											if (particleSystem2.name.StartsWith(name))
 											{
-												particleSystem2.Stop(true);
+												particleSystem2.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 												return;
 											}
 										}
@@ -184,10 +186,10 @@ namespace Combat
 				case 6:
 				{
 					gameObject2 = EffectHandle.Create(particle.gameObject, null, false);
-					Vector4 vector2 = transform.position.ToWideABCD();
+					Vector3 position2 = transform.position;
+					Vector4 vector2 = position2.ToWideABCD();
 					if (gameObject2)
 					{
-						Vector3 position2 = transform.position;
 						gameObject2.transform.SetPositionAndRotation(new Vector3(position2.x, vector2.w, position2.z), Quaternion.identity);
 					}
 
@@ -281,7 +283,7 @@ namespace Combat
 				{
 					Vector3 c_spine2_jnt_position = CP.Joint.c_spine2_jnt_position;
 					Character enemy = CP.Enemy;
-					Vector3 vector = ((enemy == null) ? Vector3.zero : enemy.Joint.c_spine2_jnt_position);
+					Vector3 vector = (((object)enemy == null) ? Vector3.zero : enemy.Joint.c_spine2_jnt_position);
 					EffectCatalog.Create("Hit_Guard_Weapon_00", c_spine2_jnt_position, vector - c_spine2_jnt_position);
 					CP.Sound.Play("Damage_N");
 				}
@@ -292,7 +294,7 @@ namespace Combat
 		{
 			Vector3 c_spine2_jnt_position = CP.Joint.c_spine2_jnt_position;
 			Character enemy = CP.Enemy;
-			Vector3 vector = ((enemy == null) ? Vector3.zero : enemy.Joint.c_spine2_jnt_position);
+			Vector3 vector = (((object)enemy == null) ? Vector3.zero : enemy.Joint.c_spine2_jnt_position);
 			EffectCatalog.Create("Hit_Special_Parry_00", c_spine2_jnt_position, vector - c_spine2_jnt_position);
 			CP.Sound.Play("Parry");
 		}
@@ -301,7 +303,7 @@ namespace Combat
 		{
 			Vector3 c_spine2_jnt_position = CP.Joint.c_spine2_jnt_position;
 			Character enemy = CP.Enemy;
-			Vector3 vector = ((enemy == null) ? Vector3.zero : enemy.Joint.c_spine2_jnt_position);
+			Vector3 vector = (((object)enemy == null) ? Vector3.zero : enemy.Joint.c_spine2_jnt_position);
 			EffectCatalog.Create("Hit_Special_01", c_spine2_jnt_position, vector - c_spine2_jnt_position);
 		}
 

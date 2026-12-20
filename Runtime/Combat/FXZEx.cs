@@ -122,7 +122,7 @@ namespace Combat
 					float cos = Mathf.Cos((float)i * 0.8975979f);
 					float px = center.x + cos;
 					float pz = center.z + sin;
-					if (Physics.Linecast(new Vector3(center.x, rayHeight, center.z), new Vector3(px, rayHeight, pz), out hit, Layer.Mask.Objects))
+					if (Physics.Linecast(new Vector3(center.x, rayHeight, center.z), new Vector3(px, rayHeight, pz), out hit, Layer.Mask.Border))
 					{
 						px = hit.point.x - cos * 0.1f;
 						pz = hit.point.z - sin * 0.1f;
@@ -172,7 +172,7 @@ namespace Combat
 					for (int j = 0; j < points.Length; j++)
 					{
 						Vector3 dir = new Vector3(points[j].pos.x - center.x, points[j].pos.y - height, points[j].pos.z - center.z).normalized;
-						float dot = centerNormal.z * dir.z + centerNormal.x * dir.x + centerNormal.y * dir.y;
+						float dot = centerNormal.x * dir.x + centerNormal.y * dir.y + centerNormal.z * dir.z;
 						if (dot < -0.052335955f || dot > 0.052335955f)
 						{
 							out_PlaneIsFlat = false;
@@ -188,12 +188,12 @@ namespace Combat
 						if (minIndex >= 0)
 						{
 							Vector3 slope = new Vector3(points[minIndex].pos.x - points[maxIndex].pos.x, points[minIndex].pos.y - points[maxIndex].pos.y, points[minIndex].pos.z - points[maxIndex].pos.z).normalized;
-							Vector3 side = new Vector3(0f - slope.z, 0f, slope.x).normalized;
+							Vector3 side = new Vector3(-slope.z, 0f, slope.x).normalized;
 							Vector3 up = Vector3.Cross(slope, side).normalized;
-							float absY = Mathf.Abs(up.y);
+							float absY = up.y < 0f ? -up.y : up.y;
 							if (absY < normal.y)
 							{
-								centerNormal = new Vector3(up.y >= 0f ? up.x : 0f - up.x, absY, up.y >= 0f ? up.z : 0f - up.z);
+								centerNormal = new Vector3(up.y < 0f ? -up.x : up.x, absY, up.y < 0f ? -up.z : up.z);
 							}
 						}
 					}

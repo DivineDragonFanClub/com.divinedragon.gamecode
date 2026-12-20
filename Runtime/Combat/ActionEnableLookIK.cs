@@ -16,14 +16,14 @@ namespace Combat
 			if (instance)
 			{
 				Character character = instance.Characters[0];
-				if (character != null)
+				if ((object)character != null)
 				{
-					if (character.LookAtIK_Head != null && character.LookAtIK_Head.solver != null)
+					if (character.LookAtIK_Head?.solver != null)
 					{
 						character.LookAtIK_Head.solver.SetLookAtWeight(1f);
 					}
 
-					if (character.LookAtIK_Body != null && character.LookAtIK_Body.solver != null)
+					if (character.LookAtIK_Body?.solver != null)
 					{
 						character.LookAtIK_Body.solver.SetLookAtWeight(1f);
 					}

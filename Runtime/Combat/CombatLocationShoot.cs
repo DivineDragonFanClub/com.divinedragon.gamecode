@@ -2,7 +2,16 @@ namespace Combat
 {
 	public class CombatLocationShoot : BaseCombatLocation
 	{
-		private readonly int[] RotateTable;
+		private readonly int[] RotateTable = new int[7]
+		{
+			0,
+			15,
+			-15,
+			45,
+			-45,
+			60,
+			-60
+		};
 		protected override int RoughPosCount
 		{
 			get
@@ -19,11 +28,8 @@ namespace Combat
 			}
 		}
 
-		// Ghidra fill: Combat.CombatLocationShoot$$.ctor @ 0x7101eb3e80
 		public CombatLocationShoot(CombatRecord record) : base(record)
 		{
-			// Blob <PrivateImplementationDetails>.80057B7E from global-metadata.dat (decomp left RotateTable unassigned)
-			RotateTable = new int[7] { 0, 15, -15, 45, -45, 60, -60 };
 		}
 
 		protected override void SetRoughPos(int tryCount)
@@ -127,7 +133,9 @@ namespace Combat
 
 			UnityEngine.Quaternion rotation = UnityEngine.Quaternion.Euler(0f, 90f, 0f);
 			FXZ diff = RoughPos[0] - RoughPos[1];
-			UnityEngine.Vector3 dir = UnityEngine.Vector3.Normalize(rotation * (UnityEngine.Vector3)diff);
+			UnityEngine.Vector3 dir = rotation * (UnityEngine.Vector3)diff;
+			dir.y = 0f;
+			dir.Normalize();
 			UnityEngine.Vector3 offset = dir * sign.Item1 * 1.5f;
 			OutPos[0] = (offset + RoughPos[0]).ToXHZ();
 			offset = dir * sign.Item2 * 1.5f;
@@ -197,7 +205,7 @@ namespace Combat
 			}
 
 			OutPos[side].y = heights[0];
-			if (limit < heights[0] || IsOverHeadBorder(side, false))
+			if (!(heights[0] <= limit) || IsOverHeadBorder(side, false))
 			{
 				IsCalculated = false;
 			}
@@ -246,7 +254,7 @@ namespace Combat
 									dmgNeed += 2f;
 								}
 
-								float needed = UnityEngine.Mathf.Max(0f, 6f - dist) + atkNeed + dmgNeed;
+								float needed = UnityEngine.Mathf.Max(0f, 6f - dist) + (atkNeed + dmgNeed);
 								float atkSpace = GetDist2CliffOrWall(SideAtk, -dir, needed, false);
 								float dmgSpace = GetDist2CliffOrWall(SideDmg, dir, needed, false);
 								if (atkSpace + dmgSpace < needed)

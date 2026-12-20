@@ -8,17 +8,29 @@ namespace Combat
 	[DisallowMultipleComponent]
 	public class CameraControllerSolo : BaseCameraController
 	{
+		[Header("ターゲットからの距離")]
 		public float Distance;
+		[Header("ターゲットとなるSide")]
 		public int TargetSide;
+		[Header("Followの基点")]
 		public CameraPositionData.TargetJoint FollowJoint;
+		[Header("基点からFollowへのベクトル")]
 		public Vector3 FollowVector;
+		[Header("基点からFollowへのベクトル(地上大型竜)")]
 		public Vector3 FollowVectorBigDragonLeg;
+		[Header("基点からFollowへのベクトル(空中大型竜)")]
 		public Vector3 FollowVectorBigDragonFly;
+		[Header("LookAtの基点")]
 		public CameraPositionData.TargetJoint LookAtJoint;
+		[Header("基点からLookAtへのベクトル")]
 		public Vector3 LookAtVector;
+		[Header("基点からLookAtへのベクトル(地上大型竜)")]
 		public Vector3 LookAtVectorBigDragonLeg;
+		[Header("基点からLookAtへのベクトル(空中大型竜)")]
 		public Vector3 LookAtVectorBigDragonFly;
+		[Header("LookAtLoc と Center が上下に大きくズレるとき、LookAt を追いかけるか？")]
 		public bool LookCenterAndLookAt;
+		[Header("めり込んだら別カメラにする")]
 		public bool UnusableCheck;
 		private bool m_IsCameraInverse;
 		private bool m_IsSideInverse;
@@ -52,10 +64,10 @@ namespace Combat
 			Vector3 lookAtPos = PosData.GetJointPos(cameraTarget, LookAtJoint);
 			CharacterBuilder builder = null;
 			CombatWorld world = CombatWorld.Instance;
-			if (world != null)
+			if ((object)world != null)
 			{
 				Character character = world.Characters[cameraTarget];
-				if (character != null)
+				if ((object)character != null)
 				{
 					builder = character.Builder;
 				}
@@ -109,7 +121,7 @@ namespace Combat
 			if (Side.IsChain(cameraTarget))
 			{
 				Character master = null;
-				if (CombatWorld.Instance != null)
+				if ((object)CombatWorld.Instance != null)
 				{
 					master = CombatWorld.Instance.Characters[Side.ToMaster(cameraTarget)];
 				}
@@ -136,7 +148,7 @@ namespace Combat
 		public override void CheckUsable(bool isRoutine)
 		{
 			IsUsable = true;
-			if (UnusableCheck && SingletonMonoBehaviour<CameraManager>.Instance.TransitionProgress >= ViewMode.ModeThreshold)
+			if (UnusableCheck && !(SingletonMonoBehaviour<CameraManager>.Instance.TransitionProgress < ViewMode.ModeThreshold))
 			{
 				if (!IsActiveVCam)
 				{

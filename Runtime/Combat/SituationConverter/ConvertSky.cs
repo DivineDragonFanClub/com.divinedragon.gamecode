@@ -15,7 +15,7 @@ namespace Combat.SituationConverter
 				UnityEngine.Vector3 position = CombatWorld.Instance.Characters[1].transform.position;
 				int z = (int)((position.z + 1280f) * 0.2f);
 				int x = (int)((position.x + 1280f) * 0.2f);
-				App.TerrainData terrain = App.SingletonClass<App.MapImage>.Instance.Terrain.GetData(z - 256, x - 256);
+				App.TerrainData terrain = App.SingletonClass<App.MapImage>.Instance.Terrain.GetData(x - 256, z - 256);
 				if (terrain != null && (terrain.Tid == "TID_岩" || terrain.Tid == "TID_崖" || terrain.Tid == "TID_山"))
 				{
 					return CameraPosition.SkyDie;

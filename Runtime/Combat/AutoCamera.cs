@@ -1,9 +1,17 @@
+using UnityEngine;
+
 namespace Combat
 {
 	internal class AutoCamera : AutoCameraBase
 	{
+		[Range(0f, 1f)]
+		[Header("上空視点になる確率")]
 		public float BirdsViewRatio;
+		[Range(0f, 10f)]
+		[Header("1秒間にカメラが横に移動する最大角度")]
 		public float DeltaLongitudeScale;
+		[Range(0f, 10f)]
+		[Header("1秒間にカメラが縦に移動する最大角度")]
 		public float DeltaLatitudeScale;
 		private float m_Time;
 		private float m_DeltaLongitude;
@@ -89,7 +97,7 @@ namespace Combat
 			m_Time += deltaTime;
 			m_Longitude += deltaTime * m_DeltaLongitude;
 			m_Latitude += deltaTime * m_DeltaLatitude;
-			if (!(m_Longitude >= -65f && m_Longitude <= 65f) || m_Latitude > 55f || m_Latitude < -0.5f)
+			if (m_Longitude < -65f || m_Longitude > 65f || m_Latitude > 55f || m_Latitude < -0.5f)
 			{
 				m_DeltaLongitude = abssub(m_DeltaLongitude, 0.2f);
 				m_DeltaLatitude = abssub(m_DeltaLatitude, 0.2f);
@@ -113,7 +121,7 @@ namespace Combat
 
 			static float abssub(float value, float sub)
 			{
-				if (value < 0f)
+				if (!(value >= 0f))
 				{
 					return UnityEngine.Mathf.Min(value + sub, 0f);
 				}
@@ -158,7 +166,7 @@ namespace Combat
 
 		private static bool IsOut(float longitude, float latitude)
 		{
-			return !(longitude >= -70f && longitude <= 70f) || latitude > 60f || latitude < -5.5f;
+			return longitude < -70f || longitude > 70f || latitude > 60f || latitude < -5.5f;
 		}
 
 		private static bool InRedZone(float longitude, float latitude)

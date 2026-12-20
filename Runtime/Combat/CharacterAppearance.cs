@@ -210,18 +210,7 @@ namespace Combat
 		{
 			get
 			{
-				string name = assets[1].Name;
-				if (Kaneko.IsNull(name))
-				{
-					return false;
-				}
-
-				if (name.Length == 17 && name[5] == '_' && name[12] == '_')
-				{
-					return name[9] != '0';
-				}
-
-				return false;
+				return AssetName.IsHighClass(assets[1].Name);
 			}
 		}
 
@@ -741,219 +730,20 @@ namespace Combat
 
 			ItemData equipped = weapon;
 			AssetTable.Result r = AssetTable.Result.GetFromUnit((AssetTable.Modes)2, gameStatus.Unit, equipped, allConditions);
-			if (r == null)
-			{
-				return null;
-			}
-
-			if (Kaneko.IsNull(r.BodyModel))
-			{
-				return null;
-			}
-
-			CharacterAppearance appearance = new CharacterAppearance();
-			appearance.assets[0].Name = r.BodyModel;
-			appearance.assets[1].Name = r.DressModel;
-			appearance.assets[2].Name = r.HeadModel;
-			appearance.assets[3].Name = r.HairModel;
-			appearance.assets[4].Name = r.RideModel;
-			appearance.assets[5].Name = r.RideDressModel;
-			appearance.assets[6].Name = r.LeftHand;
-			appearance.assets[7].Name = r.RightHand;
-			appearance.assets[8].Name = r.Trail;
-			appearance.assets[9].Name = r.Magic;
-			appearance.WeaponStyle = appearance.CalcWeaponStyle(mapDistance);
-			if (AnimName.GetRace(r.BodyAnim) == AnimName.Race.Unknown)
-			{
-				appearance.assets[10].Name = r.BodyAnim;
-				if (AnimName.IsRide(r.BodyAnim))
-				{
-					appearance.assets[11].Name = AnimName.ToRideName(r.BodyAnim);
-				}
-			}
-			else
-			{
-				appearance.AnimsetNames = CharacterAnimset.FixCommaSeparated(r.BodyAnims).Item2;
-				appearance.AnimSet = new CharacterAnimset(appearance.AnimsetNames, appearance.WeaponStyle);
-				if (appearance.AnimsetNames.Count > 0)
-				{
-					appearance.assets[10].Name = appearance.AnimsetNames[appearance.AnimsetNames.Count - 1];
-				}
-
-				if (appearance.WeaponStyle == WeaponStyle.DoNothing)
-				{
-					if (appearance.IsBigDragon || appearance.assets[1].Name == "uBody_null")
-					{
-						appearance.WeaponStyle = mapDistance == 1 ? WeaponStyle.Hit : WeaponStyle.Magic;
-					}
-				}
-			}
-
-			int count = UnityEngine.Mathf.Min(appearance.accTargets.Length, r.Accessories.Count);
-			for (int i = 0; i < count; i++)
-			{
-				appearance.assets[12 + i].Name = r.Accessories[i].Model;
-				appearance.accTargets[i] = r.Accessories[i].Locator;
-			}
-
-			appearance.MaskColor100 = r.MaskColor100;
-			appearance.MaskColor075 = r.MaskColor075;
-			appearance.MaskColor050 = r.MaskColor050;
-			appearance.MaskColor025 = r.MaskColor025;
-			appearance.SkinColor = r.SkinColor;
-			appearance.GradColor = r.GradColor;
-			appearance.HairColor = r.HairColor;
-			appearance.ToonShadowColor = r.ToonShadowColor;
-			appearance.Sound = r.Sound;
-			appearance.Proportion.ImportFromAssetResult(r);
-			r.TryDump();
-			return appearance;
+			return CreateFromResult(r, mapDistance);
 		}
 
 		public static CharacterAppearance CreateFromGodUnit(GodUnit gunit, params string[] conditions)
 		{
 			conditions = GetConstions(conditions);
 			AssetTable.Result r = AssetTable.Result.GetFromGod((AssetTable.Modes)2, gunit, conditions);
-			if (r == null)
-			{
-				return null;
-			}
-
-			if (Kaneko.IsNull(r.BodyModel))
-			{
-				return null;
-			}
-
-			CharacterAppearance appearance = new CharacterAppearance();
-			appearance.assets[0].Name = r.BodyModel;
-			appearance.assets[1].Name = r.DressModel;
-			appearance.assets[2].Name = r.HeadModel;
-			appearance.assets[3].Name = r.HairModel;
-			appearance.assets[4].Name = r.RideModel;
-			appearance.assets[5].Name = r.RideDressModel;
-			appearance.assets[6].Name = r.LeftHand;
-			appearance.assets[7].Name = r.RightHand;
-			appearance.assets[8].Name = r.Trail;
-			appearance.assets[9].Name = r.Magic;
-			appearance.WeaponStyle = appearance.CalcWeaponStyle(1);
-			if (AnimName.GetRace(r.BodyAnim) == AnimName.Race.Unknown)
-			{
-				appearance.assets[10].Name = r.BodyAnim;
-				if (AnimName.IsRide(r.BodyAnim))
-				{
-					appearance.assets[11].Name = AnimName.ToRideName(r.BodyAnim);
-				}
-			}
-			else
-			{
-				(string last, List<string> names) = CharacterAnimset.FixCommaSeparated(r.BodyAnims);
-				appearance.AnimsetNames = names;
-				appearance.AnimSet = new CharacterAnimset(appearance.AnimsetNames, appearance.WeaponStyle);
-				if (appearance.AnimsetNames.Count > 0)
-				{
-					appearance.assets[10].Name = appearance.AnimsetNames[appearance.AnimsetNames.Count - 1];
-				}
-
-				if (appearance.WeaponStyle == WeaponStyle.DoNothing)
-				{
-					if (appearance.IsBigDragon || appearance.assets[1].Name == "uBody_null")
-					{
-						appearance.WeaponStyle = WeaponStyle.Hit;
-					}
-				}
-			}
-
-			int count = UnityEngine.Mathf.Min(appearance.accTargets.Length, r.Accessories.Count);
-			for (int i = 0; i < count; i++)
-			{
-				appearance.assets[12 + i].Name = r.Accessories[i].Model;
-				appearance.accTargets[i] = r.Accessories[i].Locator;
-			}
-
-			appearance.MaskColor100 = r.MaskColor100;
-			appearance.MaskColor075 = r.MaskColor075;
-			appearance.MaskColor050 = r.MaskColor050;
-			appearance.MaskColor025 = r.MaskColor025;
-			appearance.SkinColor = r.SkinColor;
-			appearance.GradColor = r.GradColor;
-			appearance.HairColor = r.HairColor;
-			appearance.ToonShadowColor = r.ToonShadowColor;
-			appearance.Sound = r.Sound;
-			appearance.Proportion.ImportFromAssetResult(r);
-			r.TryDump();
-			return appearance;
+			return CreateFromResult(r, 1);
 		}
 
 		public static CharacterAppearance CreateFromPreset(string name)
 		{
 			AssetTable.Result r = AssetTable.Result.GetFromPreset(name);
-			if (r == null)
-			{
-				return null;
-			}
-
-			if (Kaneko.IsNull(r.BodyModel))
-			{
-				return null;
-			}
-
-			CharacterAppearance appearance = new CharacterAppearance();
-			appearance.assets[0].Name = r.BodyModel;
-			appearance.assets[1].Name = r.DressModel;
-			appearance.assets[2].Name = r.HeadModel;
-			appearance.assets[3].Name = r.HairModel;
-			appearance.assets[4].Name = r.RideModel;
-			appearance.assets[5].Name = r.RideDressModel;
-			appearance.assets[6].Name = r.LeftHand;
-			appearance.assets[7].Name = r.RightHand;
-			appearance.assets[8].Name = r.Trail;
-			appearance.assets[9].Name = r.Magic;
-			appearance.WeaponStyle = appearance.CalcWeaponStyle(1);
-			if (AnimName.GetRace(r.BodyAnim) == AnimName.Race.Unknown)
-			{
-				appearance.assets[10].Name = r.BodyAnim;
-				if (AnimName.IsRide(r.BodyAnim))
-				{
-					appearance.assets[11].Name = AnimName.ToRideName(r.BodyAnim);
-				}
-			}
-			else
-			{
-				appearance.AnimsetNames = CharacterAnimset.FixCommaSeparated(r.BodyAnims).Item2;
-				appearance.AnimSet = new CharacterAnimset(appearance.AnimsetNames, appearance.WeaponStyle);
-				if (appearance.AnimsetNames.Count > 0)
-				{
-					appearance.assets[10].Name = appearance.AnimsetNames[appearance.AnimsetNames.Count - 1];
-				}
-
-				if (appearance.WeaponStyle == WeaponStyle.DoNothing)
-				{
-					if (appearance.IsBigDragon || appearance.assets[1].Name == "uBody_null")
-					{
-						appearance.WeaponStyle = WeaponStyle.Hit;
-					}
-				}
-			}
-
-			int count = UnityEngine.Mathf.Min(appearance.accTargets.Length, r.Accessories.Count);
-			for (int i = 0; i < count; i++)
-			{
-				appearance.assets[12 + i].Name = r.Accessories[i].Model;
-				appearance.accTargets[i] = r.Accessories[i].Locator;
-			}
-
-			appearance.MaskColor100 = r.MaskColor100;
-			appearance.MaskColor075 = r.MaskColor075;
-			appearance.MaskColor050 = r.MaskColor050;
-			appearance.MaskColor025 = r.MaskColor025;
-			appearance.SkinColor = r.SkinColor;
-			appearance.GradColor = r.GradColor;
-			appearance.HairColor = r.HairColor;
-			appearance.ToonShadowColor = r.ToonShadowColor;
-			appearance.Sound = r.Sound;
-			appearance.Proportion.ImportFromAssetResult(r);
-			r.TryDump();
-			return appearance;
+			return CreateFromResult(r, 1);
 		}
 
 		private static string[] GetConstions(string[] conditions)

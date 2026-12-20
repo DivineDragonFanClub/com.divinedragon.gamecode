@@ -88,8 +88,6 @@ namespace Combat
 			BaseTransitionCameraController transition = (BaseTransitionCameraController)Switch[CameraPosition.Transition];
 			if (transition != null && Switch.CurrentCamera == CameraPosition.Transition && !transition.IsUsable)
 			{
-				// Ghidra 0x71025B7350 reads transition+0xB0 (TargetCamera) then +0x70 (Positions): hand over to the
-				// transition's target. The decomp used the transition's own Positions, so it never left VCam_Transition.
 				Switch.SwitchCamera(transition.TargetCamera.Positions[0]);
 				return;
 			}
@@ -116,7 +114,7 @@ namespace Combat
 				return;
 			}
 
-			if (CombatTimespace.Time - m_LastUnusedTime >= 0.3f && (!Switch[Switch.CurrentCamera].IsUsable || m_IsTemporaryCamera))
+			if (!(CombatTimespace.Time - m_LastUnusedTime < 0.3f) && (!Switch[Switch.CurrentCamera].IsUsable || m_IsTemporaryCamera))
 			{
 				CameraPosition current = Switch.CurrentCamera;
 				m_IsTemporaryCamera = false;
@@ -157,7 +155,7 @@ namespace Combat
 						direction = controller.Follow.position - controller.LookAt.position;
 						FXZ toTarget = direction;
 						float angle = Vector3.Angle(forward, toTarget);
-						tooWide = limit <= angle;
+						tooWide = !(angle < limit);
 					}
 
 					if (!tooWide && controller.IsUsable)
@@ -230,7 +228,7 @@ namespace Combat
 				ViewMode.SetMode(Camera.main, cameraMode);
 				Fade.FadeIn(Fade.Layer.Combat, 0.25f);
 				CombatWorld world = CombatWorld.Instance;
-				if (world != null && world.Record.FinishStyle == FinishStyle.LastBossKilled)
+				if ((object)world != null && world.Record.FinishStyle == FinishStyle.LastBossKilled)
 				{
 					Fade.FadeOut(Fade.Layer.System, Color.white, 0f);
 				}
@@ -277,7 +275,7 @@ namespace Combat
 
 				if (!changeStyle.IsInterrupt() && !changeStyle.IsDead() && changeStyle != CameraSituation.CombatEnd)
 				{
-					if (CombatWorld.Instance != null && CombatWorld.Instance.Record != null && CombatWorld.Instance.Record.CurrentPhase.detail.Any(Phase.Detail.ChainAtk))
+					if (CombatWorld.Instance?.Record != null && CombatWorld.Instance.Record.CurrentPhase.detail.Any(Phase.Detail.ChainAtk))
 					{
 						goto Switching;
 					}

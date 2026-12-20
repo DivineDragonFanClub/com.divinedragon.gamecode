@@ -103,12 +103,7 @@ namespace Combat
 				}
 
 				CameraManager camera = App.SingletonMonoBehaviour<CameraManager>.Instance;
-				if (camera == null)
-				{
-					return;
-				}
-
-				camera.UpdateSituation((CameraSituation)0x4000000, false);
+				camera?.UpdateSituation((CameraSituation)0x4000000, false);
 			}));
 		}
 
@@ -220,7 +215,11 @@ namespace Combat
 			{
 				if (Side.IsChain(phase.AttackSide))
 				{
-					FSMAdd_SyncEveryone(false);
+					if (chainNum == 0)
+					{
+						FSMAdd_SyncEveryone(false);
+					}
+
 					if (!phase.detail.Any(Phase.Detail.ChainAtk2))
 					{
 						BuildChainAttackPhase(phase, chainNum);

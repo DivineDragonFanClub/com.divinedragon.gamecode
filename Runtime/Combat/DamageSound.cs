@@ -98,15 +98,12 @@ namespace Combat
 						break;
 				}
 
-				if (hasManager && damageLevel.IsNotNull())
+				if (damageLevel.IsNotNull())
 				{
-					soundManager.SetEnumParam("DamageLevel", damageLevel, damager.gameObject);
+					soundManager?.SetEnumParam("DamageLevel", damageLevel, damager.gameObject);
 				}
 
-				if (hasManager)
-				{
-					soundManager.SetEnumParam("UnitMaterial", damager.Builder.Appearance.Sound.MaterialID, damager.gameObject);
-				}
+				soundManager?.SetEnumParam("UnitMaterial", damager.Builder.Appearance.Sound.MaterialID, damager.gameObject);
 			}
 
 			if (sound.IsNotNull())

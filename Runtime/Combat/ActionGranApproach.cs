@@ -22,9 +22,9 @@ namespace Combat
 					FXZ pos = chr.Pos2D;
 					float masterSqr = FXZ.SqrDistance(pos, chr.Master.Pos2D);
 					float targetSqr = FXZ.SqrDistance(pos, target);
-					if (masterSqr <= 1f || 9f <= targetSqr)
+					if (!(masterSqr > 1f) || !(targetSqr < 9f))
 					{
-						return 0.16666667f <= worldArrivalTIme - CombatTimespace.Time;
+						return !(worldArrivalTIme - CombatTimespace.Time < 0.16666667f);
 					}
 				}
 			}
@@ -40,17 +40,16 @@ namespace Combat
 		public override void OnEnter()
 		{
 			float remaining = m_WorldArrivalTime - CombatTimespace.Time;
-			if (0.4f <= remaining)
+			if (!(remaining < 0.4f))
 			{
 				TR tr = CalcAttackTR(CP);
-				FXZ target = tr.position;
-				if (1f <= FXZ.SqrDistance(CP.Pos2D, target))
+				if (!(FXZ.SqrDistance(CP.Pos2D, tr.position) < 1f))
 				{
-					if (UnityEngine.Mathf.Abs(tr.position.y - CP.transform.position.y) <= 2f)
+					if (!(UnityEngine.Mathf.Abs(tr.position.y - CP.transform.position.y) > 2f))
 					{
 						FXZ goal = tr.position;
 						float distance = RunTo(goal);
-						if (distance <= 0f)
+						if (!(distance > 0f))
 						{
 							return;
 						}

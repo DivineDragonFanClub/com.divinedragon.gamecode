@@ -8,13 +8,19 @@ namespace Combat
 	[DisallowMultipleComponent]
 	public class CameraControllerDie : BaseCameraController
 	{
+		[Header("カメラ高度調整")]
 		public float HeightFixer;
+		[Header("死亡後の注視点高度")]
 		public float LookDownMax;
+		[Header("被写体との距離")]
 		public float Distance;
+		[Header("死亡直後のカメラの角度")]
 		public float BaseDegree;
+		[Header("死亡してからカメラを下げ始めるまでの時間")]
 		public float StartCameraDownTime;
+		[Header("死亡してからカメラ回転開始までの時間")]
 		public float StartRotateTime;
-		private bool m_IsBeforeDead;
+		private bool m_IsBeforeDead = true;
 		private float m_Degree;
 		private float m_DeadTime;
 		private float m_DeadHeight;
@@ -23,7 +29,7 @@ namespace Combat
 		private bool m_IsStandingDie;
 		private float m_LookDown;
 		private bool m_IsEngageAtk;
-		private readonly float LookDownTime;
+		private readonly float LookDownTime = 1f;
 		private Vector3 m_ForwardVec;
 		private void Start()
 		{
@@ -55,9 +61,10 @@ namespace Combat
 				if (!m_IsStandingDie)
 				{
 					float elapsed = CombatTimespace.Time - m_DeadTime;
-					if (elapsed < StartRotateTime && instance.Skip != null && instance.Skip.IsSkipping && Fade.IsFadeOut())
+					if (elapsed < StartRotateTime && instance.Skip?.IsSkipping == true && Fade.IsFadeOut())
 					{
-						m_DeadTime = CombatTimespace.Time - StartRotateTime;
+						elapsed = StartRotateTime;
+						m_DeadTime = CombatTimespace.Time - elapsed;
 					}
 
 					if (StartCameraDownTime < elapsed)
@@ -142,8 +149,6 @@ namespace Combat
 
 		public CameraControllerDie()
 		{
-			m_IsBeforeDead = true;
-			LookDownTime = 1f;
 		}
 	}
 }

@@ -12,8 +12,11 @@ namespace Combat
 		private ReactiveProperty<float> rxDebugTimeScale;
 		public HitStop HitStop { get; private set; }
 
+		[Header("ヒットストップ中の時間の流れのカーブ")]
 		public AnimationCurve HitStopSpeedCurve;
+		[Header("回避中の時間の流れのカーブ")]
 		public AnimationCurve EvasionSpeedCurve;
+		[Header("スキル発動の停止時間")]
 		public float SkillDisplayFreezeDuration;
 		[HideInInspector]
 		public float BossKilledHitStopTime;
@@ -34,7 +37,7 @@ namespace Combat
 			{
 				float deltaTime = UnityEngine.Time.deltaTime;
 				float smoothDeltaTime = UnityEngine.Time.smoothDeltaTime;
-				if ((smoothDeltaTime - 0.033333335f) * (smoothDeltaTime - 0.033333335f) <= (deltaTime - 0.033333335f) * (deltaTime - 0.033333335f))
+				if (!((deltaTime - 0.033333335f) * (deltaTime - 0.033333335f) < (smoothDeltaTime - 0.033333335f) * (smoothDeltaTime - 0.033333335f)))
 				{
 					deltaTime = smoothDeltaTime;
 				}
@@ -47,12 +50,12 @@ namespace Combat
 		{
 			get
 			{
-				if (s_time <= 0f)
+				if (s_time > 0f)
 				{
-					return UnityEngine.Time.timeSinceLevelLoad;
+					return s_time;
 				}
 
-				return s_time;
+				return UnityEngine.Time.timeSinceLevelLoad;
 			}
 		}
 
@@ -152,7 +155,7 @@ namespace Combat
 			if (!isCombatSkipped)
 			{
 				finalTimeScale = Mathf.Clamp(EvasionSpeed.Speed * GetCharactersTotalTimeScale() * PresentationTimeScale, 0.3f, 2f);
-				finalTimeScale = finalTimeScale * UserFastForwardTimeScale * rxDebugTimeScale.Value;
+				finalTimeScale = finalTimeScale * (UserFastForwardTimeScale * rxDebugTimeScale.Value);
 			}
 			else
 			{
@@ -191,13 +194,13 @@ namespace Combat
 
 		public static void SimulatePhysics(float totalTime, float deltaTime = 0.05f)
 		{
-			App.PhysicsManager.Scope scope = new App.PhysicsManager.Scope(false);
-			for (float time = 0f; time < totalTime; time += deltaTime)
+			using (App.PhysicsManager.Scope scope = new App.PhysicsManager.Scope(false))
 			{
-				Physics.Simulate(deltaTime);
+				for (float time = 0f; time < totalTime; time += deltaTime)
+				{
+					Physics.Simulate(deltaTime);
+				}
 			}
-
-			scope.Dispose();
 		}
 
 		public CombatTimespace()

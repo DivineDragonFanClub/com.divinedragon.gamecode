@@ -18,7 +18,7 @@ namespace Combat
 		{
 			get
 			{
-				return m_EndPos.z < m_Time;
+				return m_Time < m_EndTime;
 			}
 		}
 
@@ -26,7 +26,7 @@ namespace Combat
 		{
 			get
 			{
-				return m_EndPos.z / m_Time;
+				return m_Time / m_EndTime;
 			}
 		}
 
@@ -38,8 +38,8 @@ namespace Combat
 				PrefetchedSignal prefetchedSignal = cP.Prefetched[dieHash];
 				m_StartPos = cP.transform.position;
 				m_EndPos = prefetchedSignal.WorldDieFallPos(cP.transform, 0);
-				m_EndPos.z = 0f;
-				m_Time = prefetchedSignal.HumanDieFallTime;
+				m_Time = 0f;
+				m_EndTime = prefetchedSignal.HumanDieFallTime;
 				m_SkipFrames = 1;
 			}
 		}
@@ -62,13 +62,13 @@ namespace Combat
 			Character cP = CP;
 			Transform transform = cP.transform;
 			Vector3 centerPos = transform.position;
-			float prevElapsed = m_EndPos.z;
 			float prevTime = m_Time;
+			float prevEndTime = m_EndTime;
 			float playbackRate = cP.Timespace.PlaybackRate;
 			float deltaTime = Time.deltaTime;
 			if (m_SkipFrames < 1)
 			{
-				m_EndPos.z = playbackRate * deltaTime + m_EndPos.z;
+				m_Time = playbackRate * deltaTime + m_Time;
 			}
 			else
 			{
@@ -76,14 +76,14 @@ namespace Combat
 			}
 
 			float height;
-			if (m_EndPos.z < m_Time)
+			if (m_Time < m_EndTime)
 			{
-				height = Mathf.Lerp(m_StartPos.y, m_EndPos.y, m_EndPos.z / m_Time);
+				height = Mathf.Lerp(m_StartPos.y, m_EndPos.y, m_Time / m_EndTime);
 			}
 			else
 			{
 				Vector4 v = centerPos.ToWideABCD();
-				if (prevTime > prevElapsed)
+				if (prevTime < prevEndTime)
 				{
 					m_BodyRotation = transform.rotation;
 					m_LastNrm = Vector3.up;

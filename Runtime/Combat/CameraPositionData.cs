@@ -20,17 +20,23 @@ namespace Combat
 		[Serializable]
 		public class CameraShakeSettings
 		{
-			public int ShakeDuration;
-			public float ShakeRadius;
-			public int ArmorStepDuraton;
-			public float ArmorStepMagnitude;
+			[Header("画面揺れが継続するフレーム数")]
+			[Range(0f, 10f)]
+			public int ShakeDuration = 4;
+			[Header("画面揺れの半径")]
+			[Range(0f, 1f)]
+			public float ShakeRadius = 0.3f;
+			[Header("アーマー振動が継続するフレーム数")]
+			[Range(0f, 4f)]
+			public int ArmorStepDuraton = 2;
+			[Header("アーマー振動信号、威力1.0の時沈む大きさ")]
+			[Range(0f, 1f)]
+			public float ArmorStepMagnitude = 0.1f;
+			[Tooltip("横軸が距離、縦軸がスケール")]
+			[Header("振動の距離減衰")]
 			public AnimationCurve ScaleCurveDistance;
 			public CameraShakeSettings()
 			{
-				ShakeDuration = 4;
-				ShakeRadius = 0.3f;
-				ArmorStepDuraton = 2;
-				ArmorStepMagnitude = 0.1f;
 			}
 		}
 
@@ -174,7 +180,7 @@ namespace Combat
 			}
 
 			LoadTall(record);
-			CulculateInfo(false, record);
+			CulculateInfo(true, record);
 		}
 
 		public void Initialize(Character[] chara)
@@ -191,7 +197,7 @@ namespace Combat
 
 			LoadTall(chara);
 			LoadJoint();
-			CulculateInfo(false, null);
+			CulculateInfo(true, null);
 		}
 
 		public Vector3 GetCenter(int side)
@@ -281,7 +287,7 @@ namespace Combat
 				BattleCenter = middle + UnityEngine.Vector3.up * height * 0.5f;
 				UnityEngine.Vector3 diff = new UnityEngine.Vector3(second.x - first.x, 0f, second.z - first.z);
 				BattleDistance = diff.magnitude;
-				if (BattleDistance < 1f)
+				if (!(BattleDistance >= 1f))
 				{
 					return;
 				}

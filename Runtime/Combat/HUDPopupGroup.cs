@@ -13,11 +13,6 @@ namespace Combat
 		{
 			get
 			{
-				if (m_RectTransform == null)
-				{
-					return false;
-				}
-
 				return m_RectTransform;
 			}
 		}
@@ -247,7 +242,7 @@ namespace Combat
 		private static int GetDamage(Phase phase)
 		{
 			CombatWorld instance = CombatWorld.Instance;
-			if (instance != null)
+			if ((object)instance != null)
 			{
 				CombatRecord record = instance.Record;
 				if (record != null && phase.hitType.Any(Phase.HitType.ChainGuard))

@@ -12,7 +12,7 @@ namespace Combat
 	{
 		private Character _cp;
 		private CustomRadialBlur _radialBlur;
-		private StringBuilder sb;
+		private StringBuilder sb = new StringBuilder(64);
 		private bool pushedFootIKEnabled;
 		private Character CP
 		{
@@ -216,6 +216,7 @@ namespace Combat
 				AnimationEvent ev = chr.PlayingEvent;
 				if (SignalToWhom.IsForMe(chr, ev.intParameter))
 				{
+					_ = CombatWorld.Instance;
 					CameraManager.Instance.UpdateSituation(ev, chr.Side);
 					chr.IKAim.enabled = false;
 					PushAndEnableFootIK(false);
@@ -230,16 +231,12 @@ namespace Combat
 
 				CameraManager.Instance.UpdateSituation(CameraSituation.SignalStop, false);
 				Observable.NextFrame().Subscribe(_ => chr.IKAim.enabled = true).AddToWorldDisposer(go);
-				CharacterIKFoot ikFoot = CP.IKFoot;
-				if (ikFoot)
-				{
-					ikFoot.SetActive(pushedFootIKEnabled);
-				}
+				PopFootIK();
 			}).AddToWorldDisposer(go);
 			CP.Signal.Subject姿を隠す.Subscribe(chr =>
 			{
 				int effectType = chr.PlayingEvent.intParameter;
-				if (effectType != 0 && Side.IsMaster(chr.Side) && RuntimeAnimUtil.IsDie(effectType))
+				if (effectType != 0 && Side.IsMaster(chr.Side) && RuntimeAnimUtil.IsDie(chr.PlayingHash))
 				{
 					Kaneko.ManualTween(chr, 0.26666668f, progress =>
 					{
@@ -254,7 +251,7 @@ namespace Combat
 							chr.IsVisible = false;
 						}
 
-						return 1f > progress;
+						return !(1f <= progress);
 					}, null).AddToWorldDisposer(chr.gameObject);
 				}
 				else
@@ -282,7 +279,7 @@ namespace Combat
 			{
 				AnimationEvent ev = chr.PlayingEvent;
 				CombatWorld world = CombatWorld.Instance;
-				float end = world == null ? -2.5f : -world.Config.BGDarknessScale;
+				float end = (object)world == null ? -2.5f : -world.Config.BGDarknessScale;
 				float startValue = CustomRP.Settings.GetCustomEV(CustomRP.Settings.CustomEVType.Map);
 				float endValue = end * ev.floatParameter;
 				if (startValue != endValue)
@@ -335,12 +332,8 @@ namespace Combat
 				if (!(joint == null))
 				{
 					Vector3 position = joint.position;
-					Vector3 xhz;
-					xhz.x = position.z;
-					xhz.y = position.y;
-					xhz.z = position.x;
-					float height = FXZEx.SampleHeight(xhz);
-					if (xhz.y - 1f <= height)
+					float height = FXZEx.SampleHeight(position);
+					if (!(position.y - 1f > height))
 					{
 						sb.Clear();
 						string footstep = "Footstep_00_";
@@ -359,8 +352,6 @@ namespace Combat
 
 						sb.Append(footstep);
 						position.y = height;
-						position.x = xhz.x;
-						position.z = xhz.z;
 						GroundAttrDirt(sb, position);
 					}
 				}
@@ -380,7 +371,7 @@ namespace Combat
 
 		public CharacterSignalObserver()
 		{
-			sb = new StringBuilder(64);
+			;
 		}
 	}
 }

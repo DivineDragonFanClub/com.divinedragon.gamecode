@@ -27,16 +27,12 @@ namespace Combat
 				AddDeco<Deco_RodWeak>();
 			}
 
-			if (CombatWorld.Instance.Characters[arg.m_Phase.AttackSide].GameStatus.RodUseType == App.ItemData.UseTypes.Creation)
+			if (arg.m_Master.GameStatus.RodUseType == App.ItemData.UseTypes.Creation)
 			{
 				AddDeco<Deco_RodBlock>();
 			}
 
-			if (Deco_自爆.IsAvailable(arg))
-			{
-				AddDeco<Deco_自爆>();
-			}
-
+			Deco_自爆.IsAvailable(arg);
 			SkillStack skills = arg.m_Phase.Skills;
 			if (skills != null)
 			{

@@ -7,15 +7,18 @@ namespace Combat
 	[DisallowMultipleComponent]
 	public class CameraControllerBird : BaseCameraController
 	{
+		[Header("プレイヤーとカメラの相対座標(歩兵)")]
 		public Vector3 CameraPosWalk;
+		[Header("プレイヤーとカメラの相対座標(騎馬)")]
 		public Vector3 CameraPosHorse;
+		[Header("プレイヤーとカメラの相対座標(飛行)")]
 		public Vector3 CameraPosFly;
 		private float m_Time;
 		private int m_TargetSide;
 		internal override (Vector3, Vector3) GetPositionInfo()
 		{
 			Vector3 offset = CameraPosWalk;
-			if (PosData != null && PosData.CharaArray != null)
+			if ((object)PosData != null && PosData.CharaArray != null)
 			{
 				if (PosData.CharaArray[m_TargetSide] != null)
 				{

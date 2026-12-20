@@ -6,23 +6,22 @@ namespace Combat
 	public class EvasionSpeed : IDisposable
 	{
 		private AnimationCurve m_EvasionSpeedCurve;
-		private float t;
+		private float t = 1f;
 		public float Speed
 		{
 			get
 			{
-				if (t < 1f)
+				if (t >= 1f)
 				{
-					return m_EvasionSpeedCurve.Evaluate(t);
+					return 1f;
 				}
 
-				return 1f;
+				return m_EvasionSpeedCurve.Evaluate(t);
 			}
 		}
 
 		public EvasionSpeed(AnimationCurve curve)
 		{
-			t = 1f;
 			m_EvasionSpeedCurve = curve;
 		}
 

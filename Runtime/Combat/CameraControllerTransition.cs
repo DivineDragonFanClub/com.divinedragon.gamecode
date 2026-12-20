@@ -10,9 +10,17 @@ namespace Combat
 	[DisallowMultipleComponent]
 	public class CameraControllerTransition : BaseTransitionCameraController
 	{
+		[Header("カメラの軌道(行き)")]
 		public AnimationCurve StartCurve;
+		[Header("カメラの軌道(帰り)")]
 		public AnimationCurve ReturnCurve;
+		[Header("回転開始タイミング(行き)")]
+		[Range(0f, 1f)]
+		[Tooltip("遷移前後でカメラの角度が大きく違う時にカメラの回転を開始する高さ (0は降下開始時、1は降下終了時)")]
 		public float RotateStartHeightStart;
+		[Range(0f, 1f)]
+		[Header("回転開始タイミング(帰り)")]
+		[Tooltip("遷移前後でカメラの角度が大きく違う時にカメラの回転を開始する高さ (0は降下開始時、1は降下終了時)")]
 		public float RotateStartHeightReturn;
 		private Vector3 SourceFollow { get; set; }
 		private Vector3 SourceLookAt { get; set; }
@@ -74,7 +82,7 @@ namespace Combat
 		{
 			if (!(TargetCamera == nextCam) && !(nextCam == null))
 			{
-				if (TargetCamera != null)
+				if ((object)TargetCamera != null)
 				{
 					TargetCamera.Deactivate();
 				}
@@ -321,7 +329,7 @@ namespace Combat
 
 			if (Collider != null)
 			{
-				if (progress < 0.85f)
+				if (!(progress >= 0.85f))
 				{
 					Collider.enabled = false;
 					return;
@@ -347,7 +355,7 @@ namespace Combat
 
 		private Vector3 GetFixedSourceFollow(float trans, float rotHeight)
 		{
-			if (rotHeight <= trans && Mathf.Abs(DetourDegree) >= 60f)
+			if (!(trans < rotHeight) && !(Mathf.Abs(DetourDegree) < 60f))
 			{
 				float rate = Curve.Calc(Curve.Type.Accel, 0f, 1f, trans - rotHeight, 1f - rotHeight, 2);
 				Quaternion rotation = Quaternion.Euler(0f, rate * DetourDegree, 0f);

@@ -193,7 +193,7 @@ namespace Combat
 					iKLookAt2.SetFixedLookTargetHeight(true);
 				}
 
-				character.Play(character.GameStatus.IsDying ? 1432961145 : -1122446927);
+				character.Play(character.GameStatus.IsDying ? 1432961145 : -1122446927, (PlayFlags)0, 0f, 0f);
 				character.Sound.PlayWinVoice();
 			}
 		}

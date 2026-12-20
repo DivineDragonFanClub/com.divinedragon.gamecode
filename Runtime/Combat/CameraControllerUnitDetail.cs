@@ -7,16 +7,27 @@ namespace Combat
 	[DisallowMultipleComponent]
 	public class CameraControllerUnitDetail : BaseCameraController
 	{
+		[Header("近づくときのカメラの速さ")]
 		public float SpeedDistance;
+		[Header("カメラ横回転速度")]
 		public float SpeedRotate;
+		[Header("カメラ横回転加速度")]
 		public float AccelRotate;
+		[Header("カメラ横回転減速度")]
 		public float BrakeRotate;
+		[Header("注視点を紋章士に切り替える速度")]
 		public float TargetEmblemSpeed;
+		[Header("紋章士が居るときに紋章士を透過する距離 (通常)")]
 		public float DistanceEmblemHideNormal;
+		[Header("紋章士が居るときに紋章士を透過する距離 (シグルド)")]
 		public float DistanceEmblemHideSigurd;
+		[Header("飛行 x 紋章士のときに紋章士を上下させるか？")]
 		public bool FlyingEmblemUpDown;
+		[Header("オート回転する速度")]
 		public float AutoSpeed;
+		[Header("デフォルトのカメラ位置インデックス")]
 		public int DefaultCameraPosIndex;
+		[Header("カメラ位置情報配列 (順不同)")]
 		public UnitDetailCameraPosition[] CameraPos;
 		private float m_Front;
 		private float m_Direction;
@@ -255,7 +266,7 @@ namespace Combat
 			{
 				float angle = Mathf.Repeat(m_Direction - m_Front, 360f);
 				m_LastRotateSpeed = 0f;
-				m_Direction += angle >= 180f ? 0.25f : -0.25f;
+				m_Direction += angle < 180f ? -0.25f : 0.25f;
 				return GetPositionImpl(tryCount + 1);
 			}
 
@@ -275,7 +286,7 @@ namespace Combat
 						FXZ offset = emblem.Pos2D - (FXZ)BaseFollow;
 						float sqrDistance = offset.sqrMagnitude;
 						float hideDistance = PosData.CharaArray[2].Builder.Appearance.IsRide ? DistanceEmblemHideSigurd : DistanceEmblemHideNormal;
-						m_EmblemAlpha = Mathf.MoveTowards(m_EmblemAlpha, sqrDistance >= hideDistance * hideDistance ? 1f : 0f, m_EmblemAlphaStep);
+						m_EmblemAlpha = Mathf.MoveTowards(m_EmblemAlpha, sqrDistance < hideDistance * hideDistance ? 0f : 1f, m_EmblemAlphaStep);
 						emblem.DitherFade.SetFadeAlpha(m_EmblemAlpha);
 						if (m_EmblemAlpha >= 1f)
 						{

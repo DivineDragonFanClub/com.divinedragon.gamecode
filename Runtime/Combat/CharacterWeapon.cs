@@ -13,8 +13,8 @@ namespace Combat
 		private const int Right = 0;
 		private const int Left = 1;
 		private const int NumHands = 2;
-		private TrailHand[] m_Hands;
-		private CompositeDisposable m_Disposables;
+		private TrailHand[] m_Hands = new TrailHand[2];
+		private CompositeDisposable m_Disposables = new CompositeDisposable();
 		private Character CP
 		{
 			get
@@ -57,7 +57,7 @@ namespace Combat
 
 			CP.Signal.Subject武器アニメ.Subscribe(delegate (Character chr)
 			{
-				if (CombatWorld.Instance != null && !CombatWorld.Instance.Skip.IsSkipping)
+				if (CombatWorld.Instance?.Skip.IsSkipping == false)
 				{
 					AnimationEvent playingEvent = chr.PlayingEvent;
 					Play(chr, playingEvent.stringParameter, 0.13333334f);
@@ -166,8 +166,6 @@ namespace Combat
 
 		public CharacterWeapon()
 		{
-			m_Hands = new TrailHand[2];
-			m_Disposables = new CompositeDisposable();
 		}
 	}
 }

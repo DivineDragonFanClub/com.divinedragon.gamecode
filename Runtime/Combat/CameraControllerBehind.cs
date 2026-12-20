@@ -9,14 +9,23 @@ namespace Combat
 	[DisallowMultipleComponent]
 	public class CameraControllerBehind : BaseCameraController
 	{
+		[Header("ターゲットとカメラの距離 (ターゲットを中心とした半径Distanceの円の上にカメラを配置する)")]
 		public float Distance;
+		[Header("カメラ高度")]
 		public float CameraHeight;
+		[Header("見上げるエリアに入ったときの注視点")]
 		public float CameraLookUp;
+		[Header("画面内における戦闘距離(小さいほど角度がキツくなる)")]
+		[Range(0f, 1f)]
 		public float DistanceRate;
+		[Header("プレイヤーを撮すか、敵側から撮すか")]
 		public bool SidePlayer;
+		[Header("カメラ上でのユニットのサイズ(手前)")]
 		public float NearUnitSize;
+		[Header("カメラ上でのユニットのサイズ(奥)")]
 		public float FarUnitSize;
-		public float CameraUpThreshold;
+		[Header("手前キャラの頭がこれ以上高くなると、カメラを上向きにする")]
+		public float CameraUpThreshold = 0.7f;
 		private float m_BaseDegree;
 		private float m_LastDegree;
 		private float m_LastLookHeight;
@@ -83,7 +92,7 @@ namespace Combat
 				Vector3 nearInCamera = box.PosInCamera(nearCenter);
 				Vector3 farInCamera = box.PosInCamera(farCenter);
 				isValid = 0f < nearInCamera.z && 0f < farInCamera.z;
-				if (nearInCamera.z <= 0f || farInCamera.z <= 0f)
+				if (!isValid)
 				{
 					float resetDegree = (m_IsSideRev == SidePlayer) ? (m_IsInverse ? -140f : -40f) : (m_IsInverse ? 120f : 60f);
 					CinemachineVirtualCamera vcam = VCam;
@@ -100,11 +109,11 @@ namespace Combat
 					float sign;
 					if (m_IsSideRev == SidePlayer)
 					{
-						sign = m_IsInverse ? -1f : 1f;
+						sign = m_IsInverse ? 1f : -1f;
 					}
 					else
 					{
-						sign = m_IsInverse ? 1f : -1f;
+						sign = m_IsInverse ? -1f : 1f;
 					}
 
 					float baseDegree = m_BaseDegree;
@@ -131,7 +140,7 @@ namespace Combat
 			}
 
 			Character[] charaArray = PosData.CharaArray;
-			bool notReady = charaArray == null || (charaArray[0] != null && !charaArray[0].IsSetupDone) || (charaArray[1] != null && !charaArray[1].IsSetupDone);
+			bool notReady = charaArray == null || ((object)charaArray[0] != null && !charaArray[0].IsSetupDone) || ((object)charaArray[1] != null && !charaArray[1].IsSetupDone);
 			if (notReady)
 			{
 				if (isDive)
@@ -299,7 +308,6 @@ namespace Combat
 
 		public CameraControllerBehind()
 		{
-			CameraUpThreshold = 0.7f;
 		}
 	}
 }

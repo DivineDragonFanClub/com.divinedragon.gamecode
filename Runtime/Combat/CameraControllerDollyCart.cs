@@ -16,8 +16,9 @@ namespace Combat
 			End
 		}
 
+		[Header("反撃開始から完了までのフレーム数")]
 		public int FrameCount;
-		private float m_LastHeight;
+		private float m_LastHeight = -100f;
 		private State m_State;
 		private CinemachineSmoothPath m_Path;
 		private CinemachineDollyCart m_Cart;
@@ -69,7 +70,7 @@ namespace Combat
 			float pathLength = m_Path.PathLength;
 			Transform head = null;
 			CharacterJoint[] jointList = base.PosData.JointList;
-			if (jointList != null && jointList[0] != null)
+			if (jointList != null && (object)jointList[0] != null)
 			{
 				head = jointList[0].c_head_loc;
 			}
@@ -99,7 +100,6 @@ namespace Combat
 
 		public CameraControllerDollyCart()
 		{
-			m_LastHeight = -100f;
 		}
 	}
 }

@@ -37,7 +37,7 @@ namespace Combat
 		public void UseOnEnemyDamage()
 		{
 			Character enemy = Side.ToEnemyChr(m_Side);
-			if (enemy != null)
+			if ((object)enemy != null)
 			{
 				enemy.Observable.OnActionDamage.FirstOrDefault().Subscribe(delegate (AnimationEvent ev)
 				{

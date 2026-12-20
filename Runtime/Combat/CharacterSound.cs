@@ -15,6 +15,7 @@ namespace Combat
 		public float WalkingSpeed { get; set; }
 		public bool IsMute { get; set; }
 
+		[Tooltip("ボイスをロードするかどうか？")]
 		public bool m_IsVoiceLoad;
 		private Character CP
 		{
@@ -64,10 +65,19 @@ namespace Combat
 				if (cp.Signal)
 				{
 					GameObject go = cp.gameObject;
-					UniRx.ObservableExtensions.Subscribe(cp.Signal.Subject音汎用, c => PlayWithDetail(c.PlayingEvent.stringParameter)).AddToWorldDisposer(go);
-					UniRx.ObservableExtensions.Subscribe(CP.Signal.Subject音ボイス, c => PlayVoice(c.PlayingEvent.stringParameter)).AddToWorldDisposer(go);
-					UniRx.ObservableExtensions.Subscribe(CP.Signal.Subject音必殺ボイス, _ => PlayVoice("V_Critical")).AddToWorldDisposer(go);
-					UniRx.ObservableExtensions.Subscribe(CP.Signal.Subject音攻撃ボイス, c =>
+					UniRx.ObservableExtensions.Subscribe<Character>(cp.Signal.Subject音汎用, delegate (Character c)
+					{
+						PlayWithDetail(c.PlayingEvent.stringParameter);
+					}).AddToWorldDisposer(go);
+					UniRx.ObservableExtensions.Subscribe<Character>(CP.Signal.Subject音ボイス, delegate (Character c)
+					{
+						PlayVoice(c.PlayingEvent.stringParameter);
+					}).AddToWorldDisposer(go);
+					UniRx.ObservableExtensions.Subscribe<Character>(CP.Signal.Subject音必殺ボイス, delegate (Character c)
+					{
+						PlayVoice("V_Critical");
+					}).AddToWorldDisposer(go);
+					UniRx.ObservableExtensions.Subscribe<Character>(CP.Signal.Subject音攻撃ボイス, delegate (Character c)
 					{
 						if (c == null || Side.IsChain(c.Side))
 						{
@@ -75,17 +85,12 @@ namespace Combat
 						}
 
 						string eventName;
-						int playingHash = c.PlayingHash;
-						if (playingHash != Hash.Special1 && playingHash != Hash.AttackC && c.GameStatus?.IsDying == true)
-						{
-							eventName = "V_Attack_F";
-						}
-						else
+						if (c.PlayingHash == -0x56203bfa || c.PlayingHash == -0x530f334a || c.GameStatus == null || !c.GameStatus.IsDying)
 						{
 							if (Side.IsPairedGrandew(c.Side))
 							{
-								int masterHash = c.Master.PlayingHash;
-								if (masterHash == Hash.AttackT || masterHash == Hash.AttackC)
+								Character master = c.Master;
+								if (master.PlayingHash == 0x2f234971 || master.PlayingHash == -0x530f334a)
 								{
 									PlayVoice("V_Attack_H");
 									return;
@@ -94,45 +99,60 @@ namespace Combat
 
 							eventName = c.PlayingEvent.stringParameter;
 						}
+						else
+						{
+							eventName = "V_Attack_F";
+						}
 
 						PlayVoice(eventName);
 					}).AddToWorldDisposer(go);
-					UniRx.ObservableExtensions.Subscribe(CP.Signal.Subject羽ばたき, _ =>
+					UniRx.ObservableExtensions.Subscribe<Character>(CP.Signal.Subject羽ばたき, delegate (Character c)
 					{
 						if (CP.IsVisible)
 						{
 							Flap();
 						}
 					}).AddToWorldDisposer(go);
-					UniRx.ObservableExtensions.Subscribe(CP.Signal.Subject命中直後, c =>
+					UniRx.ObservableExtensions.Subscribe<Character>(CP.Signal.Subject命中直後, delegate (Character c)
 					{
 						if (c.Phase.IsDeadSomeone())
 						{
 							GameSound.PostEvent("Field_Combat_Win_Enter", gameObject, null);
 						}
 					}).AddToWorldDisposer(go);
-					CharacterObservable observable = cp.Observable;
-					if (observable != null)
+					if (cp.Observable != null)
 					{
-						UniRx.ObservableExtensions.Subscribe(UniRx.Observable.Take(observable.OnWeaponDropped, 5), x =>
+						UniRx.ObservableExtensions.Subscribe<(Character, GameObject)>(UniRx.Observable.Take<(Character, GameObject)>(cp.Observable.OnWeaponDropped, 5), delegate ((Character, GameObject) x)
 						{
-							GameObject weapon = x.Item2;
-							if (weapon == null || weapon.transform.childCount < 1)
+							GameObject item = x.Item2;
+							if (item == null)
 							{
 								return;
 							}
 
-							GameObject child = weapon.transform.GetChild(0).gameObject;
-							string groundMaterial = GameSoundUtil.GetGroundMaterialName(weapon.transform.position);
+							if (item.transform.childCount < 1)
+							{
+								return;
+							}
+
+							GameObject child = item.transform.GetChild(0).gameObject;
+							Vector3 position = item.transform.position;
+							string groundMaterial = GameSoundUtil.GetGroundMaterialName(position);
 							CharacterBuilder builder = x.Item1.Builder;
+							string assetWeaponName;
+							ItemData.Kinds itemKind;
 							if (child == builder.Left || child == builder.Right)
 							{
-								GameSound.WeaponLanding(weapon, builder.WeaponName, builder.WeaponKind, groundMaterial);
+								assetWeaponName = builder.WeaponName;
+								itemKind = builder.WeaponKind;
 							}
 							else
 							{
-								GameSound.WeaponLanding(weapon, "", ItemData.Kinds.None, groundMaterial);
+								itemKind = ItemData.Kinds.None;
+								assetWeaponName = "";
 							}
+
+							GameSound.WeaponLanding(item, assetWeaponName, itemKind, groundMaterial);
 						}).AddToWorldDisposer(go);
 					}
 				}
@@ -217,7 +237,7 @@ namespace Combat
 								GodUnit god = gs.Unit.GodUnit;
 								if (god != null)
 								{
-									soundId = god.Data.SoundID;
+									soundId = god.InfoData.SoundID;
 								}
 							}
 						}

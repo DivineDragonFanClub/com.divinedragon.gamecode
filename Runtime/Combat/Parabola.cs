@@ -39,7 +39,7 @@ namespace Combat
 			float nextGravityY = Physics.gravity.y;
 			Vector3 delta;
 			delta.x = nextTime * initialVelocity.x - velocity.x * timeToHit;
-			delta.y = nextTime * initialVelocity.y + nextTime * nextTime * nextGravityY * 0.5f - (velocity.y * timeToHit + timeToHit * timeToHit * gravityY * 0.5f);
+			delta.y = nextTime * initialVelocity.y + nextTime * (nextTime * (nextGravityY * 0.5f)) - (velocity.y * timeToHit + timeToHit * (timeToHit * (gravityY * 0.5f)));
 			delta.z = nextTime * initialVelocity.z - velocity.z * timeToHit;
 			out_WorldHitDir = delta.normalized;
 		}
@@ -71,7 +71,7 @@ namespace Combat
 				float a = x * gravityY * x / ((power + power) * power);
 				float b = x / a;
 				float discriminant = b * b * 0.25f - (a - target.y) / a;
-				if (0f <= discriminant)
+				if (!(discriminant < 0f))
 				{
 					float root = Mathf.Abs(Mathf.Sqrt(discriminant));
 					float angle1 = Mathf.Atan(b * -0.5f + root);
@@ -82,14 +82,14 @@ namespace Combat
 					float sin2 = Mathf.Sin(angle2);
 					float resultY = sin2 * power;
 					float resultX;
-					if (resultY <= sin1 * power)
-					{
-						resultX = cos2 * power;
-					}
-					else
+					if (sin1 * power < resultY)
 					{
 						resultX = cos1 * power;
 						resultY = sin1 * power;
+					}
+					else
+					{
+						resultX = cos2 * power;
 					}
 
 					return new Vector2(resultX, resultY);

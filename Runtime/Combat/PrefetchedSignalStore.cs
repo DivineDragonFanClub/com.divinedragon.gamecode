@@ -5,7 +5,7 @@ namespace Combat
 {
 	public sealed class PrefetchedSignalStore
 	{
-		private Dictionary<int, PrefetchedSignal> dic;
+		private Dictionary<int, PrefetchedSignal> dic = new Dictionary<int, PrefetchedSignal>();
 		public int lastHash;
 		public PrefetchedSignal lastSignal;
 		private static PrefetchedSignalStore s_null;
@@ -67,12 +67,10 @@ namespace Combat
 
 		private PrefetchedSignalStore()
 		{
-			dic = new Dictionary<int, PrefetchedSignal>();
 		}
 
 		public PrefetchedSignalStore(Character chr, Animator bodyAni, Animator rideAni)
 		{
-			dic = new Dictionary<int, PrefetchedSignal>();
 			List<KeyValuePair<AnimationClip, AnimationClip>> overrides = new List<KeyValuePair<AnimationClip, AnimationClip>>();
 			AnimatorOverrideController bodyController = bodyAni.runtimeAnimatorController as AnimatorOverrideController;
 			bodyController.GetOverrides(overrides);
@@ -101,14 +99,8 @@ namespace Combat
 				if (rideController != null)
 				{
 					rideAnim = rideOverrides[i].Value;
-					if (rideAnim == null)
-					{
-						rideGO = null;
-					}
-					else
-					{
-						rideGO = rideAni.gameObject;
-					}
+					_ = rideAnim == null;
+					rideGO = rideAni.gameObject;
 				}
 
 				if (!(x == null))

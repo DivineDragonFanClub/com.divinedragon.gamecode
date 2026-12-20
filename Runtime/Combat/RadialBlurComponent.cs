@@ -48,9 +48,10 @@ namespace Combat
 
 		private void Start()
 		{
-			if (CombatWorld.Instance != null)
+			CombatWorld combatWorld = CombatWorld.Instance;
+			if ((object)combatWorld != null)
 			{
-				CombatWorld.Instance.Observable.OnSkipCombat.Subscribe(delegate
+				combatWorld.Observable.OnSkipCombat.Subscribe(delegate
 				{
 					CustomRadialBlur radialBlur = RadialBlur;
 					if (radialBlur != null)
@@ -65,7 +66,7 @@ namespace Combat
 
 		private void Update()
 		{
-			if (!(0f <= m_ElapsedTime))
+			if (m_ElapsedTime < 0f)
 			{
 				return;
 			}
@@ -84,7 +85,7 @@ namespace Combat
 				radialBlur.intensity.value = 0f;
 			}
 
-			if (m_ElapsedTime <= length)
+			if (!(length < m_ElapsedTime))
 			{
 				radialBlur.intensity.value = RadialBlurCurve.Evaluate(m_ElapsedTime);
 			}

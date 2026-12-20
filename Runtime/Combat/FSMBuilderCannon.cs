@@ -16,7 +16,7 @@ namespace Combat
 			m_Cannon = Map.GetCannonObject(atk.Pos3D);
 			FSMAdd_WaitForTransitionCamera(ViewMode.ModeThreshold);
 			CombatStyle combatStyle = (CombatStyle)0;
-			if (CombatWorld.Instance != null && CombatWorld.Instance.Record != null)
+			if ((object)CombatWorld.Instance != null && CombatWorld.Instance.Record != null)
 			{
 				combatStyle = CombatWorld.Instance.Record.CombatStyle;
 			}
@@ -30,7 +30,7 @@ namespace Combat
 			atk.FSM.StateList.AddLast(new ActionPlay(atk, 318495910, false, -1f));
 			atk.FSM.StateList.AddLast(new ActionInvoke(() =>
 			{
-				if (m_Cannon != null)
+				if ((object)m_Cannon != null)
 				{
 					m_Cannon.PlayShoot(atk.GameStatus.Weapon);
 				}
@@ -41,14 +41,14 @@ namespace Combat
 			atk.FSM.StateList.AddLast(new ActionDisableSkip());
 			atk.FSM.StateList.AddLast(new ActionInvoke(() =>
 			{
-				if (m_Cannon != null)
+				if ((object)m_Cannon != null)
 				{
 					m_Cannon.StopShoot();
 				}
 
 				Fade.FadeOut(Fade.Layer.Combat, 0.125f);
 			}));
-			atk.FSM.StateList.AddFirst(new ActionWaitTime(atk, 0.125f));
+			atk.FSM.StateList.AddLast(new ActionWaitTime(atk, 0.125f));
 		}
 
 		public static IEnumerator Rotate()
@@ -83,7 +83,7 @@ namespace Combat
 
 		public override void BuildSkipover()
 		{
-			if (m_Cannon != null)
+			if ((object)m_Cannon != null)
 			{
 				m_Cannon.StopShoot();
 			}

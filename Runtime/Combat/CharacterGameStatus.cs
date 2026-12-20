@@ -184,8 +184,8 @@ namespace Combat
 			Appearance = CharacterAppearance.CreateFromGameStatus(this, 1, conditions);
 			WeaponStyle weaponStyle = Appearance != null ? Appearance.WeaponStyle : WeaponStyle.DoNothing;
 			char mode = WeaponStyleEx.ToNML(weaponStyle);
-			Appearance[10].ChangeNML(mode);
-			Appearance[11].ChangeNML(mode);
+			Appearance[AssetType.BodyAnim].ChangeNML(mode);
+			Appearance[AssetType.RideAnim].ChangeNML(mode);
 			WorldPos = Map.CellToWorld(MapX, MapY);
 		}
 
@@ -228,15 +228,9 @@ namespace Combat
 			}
 
 			GodUnit godUnit = side.GodUnit;
-			if (godUnit != null && godUnit.Data != null)
+			if (godUnit != null)
 			{
-				var data = godUnit.Data;
-				var parent = godUnit.Parent;
-				if (parent != null && parent.GetStatus().Test(Unit.Status.Engaging) && data.ChangeData.Length == 2)
-				{
-					data = data.MainData;
-				}
-
+				GodData data = godUnit.InfoData;
 				if (data != null && Kaneko.IsNotNull(data.Nickname))
 				{
 					string[] parts = data.Nickname.Split('_');
@@ -331,11 +325,10 @@ namespace Combat
 			{
 				Appearance = CharacterAppearance.CreateFromGameStatus(this, mapDistance, conditions);
 			}
-
 			WeaponStyle weaponStyle = Appearance != null ? Appearance.WeaponStyle : WeaponStyle.DoNothing;
 			char mode = WeaponStyleEx.ToNML(weaponStyle);
-			Appearance[10].ChangeNML(mode);
-			Appearance[11].ChangeNML(mode);
+			Appearance[AssetType.BodyAnim].ChangeNML(mode);
+			Appearance[AssetType.RideAnim].ChangeNML(mode);
 			WorldPos = Map.CellToWorld(MapX, MapY);
 		}
 

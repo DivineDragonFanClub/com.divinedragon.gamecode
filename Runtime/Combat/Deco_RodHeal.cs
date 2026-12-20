@@ -8,11 +8,14 @@ namespace Combat
 		public override string Name
 		{
 			get
-{return default;}		}
+			{
+				return "RodHeal";
+			}
+		}
 
 		public static bool IsAvailable(DecoratorArgs that)
 		{
-			Character character = CombatWorld.Instance.Characters[that.m_Phase.AttackSide];
+			Character character = that.m_Master;
 			Character enemy = character.Enemy;
 			if (enemy == null)
 			{

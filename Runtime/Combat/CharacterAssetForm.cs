@@ -95,7 +95,7 @@ namespace Combat
 				yield break;
 			}
 
-			CharacterAsset asset = this[0];
+			CharacterAsset asset = this[AssetType.BodyModel];
 			CharacterLod.Setup(asset);
 			Character character = GetComponent<Character>();
 			if (character)
@@ -154,10 +154,7 @@ namespace Combat
 				Transform transform = this.transform.FindInChildren(parent);
 				if (transform != null)
 				{
-					if (me && transform)
-					{
-						me.transform.SetParent(transform, false);
-					}
+					Attach(me, transform);
 				}
 			}
 		}
@@ -169,9 +166,9 @@ namespace Combat
 
 		public IEnumerable<CharacterAsset> GetAccessories()
 		{
-			for (int i = 12; i <= 19; i++)
+			for (int i = 12; i < 20; i++)
 			{
-				yield return this[i];
+				yield return this[(AssetType)i];
 			}
 		}
 

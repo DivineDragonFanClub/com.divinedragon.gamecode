@@ -18,6 +18,7 @@ namespace Combat
 			}
 		}
 
+		[Header("キャラ間の距離をカメラの距離に変換するためのカーブ")]
 		public AnimationCurve DistanceCurve;
 		public Vector2 VirticalMinMax;
 		public Vector2 HorizontalMinMax;
@@ -103,12 +104,12 @@ namespace Combat
 			{
 				Horizontal = CreateRandom(TimeLength, HorizontalMinMax.x, HorizontalMinMax.y);
 				Vertical = CreateRandom(TimeLength, VirticalMinMax.x, VirticalMinMax.y);
-				if (Vertical.speed * 3f <= Horizontal.speed)
+				if (!(Vertical.speed * 3f > Horizontal.speed))
 				{
 					MoveQuick = true;
 					UpdatePosition(false);
 					Vector3 offset = Camera.main.transform.position - BaseFollow;
-					if (25f <= offset.sqrMagnitude && !CheckCollision() && !CheckObstacle(0, true, 0f, false))
+					if (!(offset.sqrMagnitude < 25f) && !CheckCollision() && !CheckObstacle(0, true, 0f, false))
 					{
 						break;
 					}

@@ -7,12 +7,12 @@ namespace Combat
 	[Serializable]
 	public sealed class TrailTrack
 	{
-		public AnimationCurve RootX;
-		public AnimationCurve RootY;
-		public AnimationCurve RootZ;
-		public AnimationCurve TipX;
-		public AnimationCurve TipY;
-		public AnimationCurve TipZ;
+		public AnimationCurve RootX = new AnimationCurve();
+		public AnimationCurve RootY = new AnimationCurve();
+		public AnimationCurve RootZ = new AnimationCurve();
+		public AnimationCurve TipX = new AnimationCurve();
+		public AnimationCurve TipY = new AnimationCurve();
+		public AnimationCurve TipZ = new AnimationCurve();
 
 		public static bool Equals(TrailTrack A, TrailTrack B)
 		{
@@ -50,7 +50,7 @@ namespace Combat
 			}
 
 			bool eq(float a, float b) => Mathf.Abs(a - b) < eps;
-			bool ne(float a, float b) => eps <= Mathf.Abs(a - b);
+			bool ne(float a, float b) => !(Mathf.Abs(a - b) < eps);
 			float TimeLength(AnimationCurve c)
 			{
 				Keyframe last = default(Keyframe);
@@ -83,12 +83,6 @@ namespace Combat
 
 		public TrailTrack()
 		{
-			RootX = new AnimationCurve();
-			RootY = new AnimationCurve();
-			RootZ = new AnimationCurve();
-			TipX = new AnimationCurve();
-			TipY = new AnimationCurve();
-			TipZ = new AnimationCurve();
 		}
 	}
 }

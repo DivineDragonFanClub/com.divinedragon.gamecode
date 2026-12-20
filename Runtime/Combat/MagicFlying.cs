@@ -8,10 +8,10 @@ namespace Combat
 	{
 		private Vector3 m_StartPos;
 		private Vector3 m_EndPos;
-		private float m_Time;
+		private float m_Time = -1f;
 		private float m_ArrivalTime;
 		private Curve.Type easeType;
-		private int easePower;
+		private int easePower = 1;
 		public void SetEase(Curve.Type easeType, int easePower)
 		{
 			this.easeType = easeType;
@@ -41,7 +41,7 @@ namespace Combat
 
 		private void Update()
 		{
-			if (m_Time >= 0f)
+			if (!(m_Time < 0f))
 			{
 				m_Time += Time.deltaTime;
 				if (m_ArrivalTime <= 0f)
@@ -57,7 +57,7 @@ namespace Combat
 
 		public void SetPositionToEnd_IfUnShoot(Vector3 targetPos)
 		{
-			if (!(m_Time > 0f))
+			if (m_Time <= 0f)
 			{
 				Transform transform = base.transform;
 				m_EndPos = targetPos;
@@ -67,8 +67,6 @@ namespace Combat
 
 		public MagicFlying()
 		{
-			m_Time = -1f;
-			easePower = 1;
 		}
 	}
 }

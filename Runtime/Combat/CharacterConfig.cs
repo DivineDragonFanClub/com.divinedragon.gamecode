@@ -292,7 +292,7 @@ namespace Combat
 			phase.MaxHP[1] = 10;
 			phase.HP[0] = 10;
 			phase.HP[1] = 10;
-			if (rxHitRatio.Value <= Random.value)
+			if (!(rxHitRatio.Value > Random.value))
 			{
 				phase.hitType = Phase.HitType.Miss;
 				if (Random.value < rxGuardRatio.Value)

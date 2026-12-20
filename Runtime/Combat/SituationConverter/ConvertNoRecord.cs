@@ -57,7 +57,6 @@ namespace Combat.SituationConverter
 				{
 					if (mode != EngageSequence.Mode.EngagePlus)
 					{
-						// Blob <PrivateImplementationDetails>.370472F0 from global-metadata.dat (decomp printed { BehindPlayer, BehindPlayerLong, BehindPlayerHigh, BehindPlayerLookup })
 						CameraPosition[] positions = new CameraPosition[4]
 						{
 							CameraPosition.SideNear,

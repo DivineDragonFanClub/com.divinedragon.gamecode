@@ -7,8 +7,12 @@ namespace Combat
 	{
 		private GameObject m_AppearEffect;
 		private GameObject m_DisappearEffect;
-		public float AppearDuration;
-		public float DisappearDuration;
+		[Header("紋章士の出現時間（秒）")]
+		[Range(0f, 1f)]
+		public float AppearDuration = 0.13333334f;
+		[Header("紋章士の消滅時間（秒）")]
+		[Range(0f, 1f)]
+		public float DisappearDuration = 0.13333334f;
 		private Character _cp;
 		private IDisposable m_FadeDisposable;
 		private bool m_IsAppear;
@@ -80,7 +84,7 @@ namespace Combat
 			}
 
 			Iron19CharacterSuperEngage materialEngage = CP.MaterialEngage;
-			if (materialEngage != null)
+			if ((object)materialEngage != null)
 			{
 				materialEngage.SetSuperEngage(true);
 			}
@@ -106,7 +110,7 @@ namespace Combat
 					m_FadeDisposable.Dispose();
 				}
 
-				m_FadeDisposable = CP.ManualTween(AppearDuration, (float progress) =>
+				m_FadeDisposable = Kaneko.ManualTween(null, AppearDuration, (float progress) =>
 				{
 					if (fader)
 					{
@@ -132,7 +136,7 @@ namespace Combat
 			Vector3 masterPosition = master.transform.position;
 			for (int i = 0; i < 50; i++)
 			{
-				if (FXZ.SqrDistance(masterPosition, candidate) > 1.44f && !Physics.CheckSphere(candidate, 1f, Layer.Mask.Objects))
+				if (FXZ.SqrDistance(masterPosition, candidate) > 1.44f && !Physics.CheckSphere(candidate, 1f, Layer.Mask.Border))
 				{
 					cp.Move.WarpTo(candidate);
 					return;
@@ -186,7 +190,7 @@ namespace Combat
 					m_FadeDisposable.Dispose();
 				}
 
-				m_FadeDisposable = CP.ManualTween(DisappearDuration, (float progress) =>
+				m_FadeDisposable = Kaneko.ManualTween(null, DisappearDuration, (float progress) =>
 				{
 					if (fader)
 					{
@@ -260,8 +264,6 @@ namespace Combat
 
 		public CharacterAura()
 		{
-			AppearDuration = 0.13333334f;
-			DisappearDuration = 0.13333334f;
 		}
 	}
 }

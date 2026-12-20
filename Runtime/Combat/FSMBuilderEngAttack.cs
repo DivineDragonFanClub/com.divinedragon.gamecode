@@ -22,6 +22,7 @@ namespace Combat
 
 		protected override void BuildStart()
 		{
+			_ = FSMBuilder.FirstAttackPhase;
 			Character chr = FSMBuilder.anyone;
 			CombatStyle style = CombatWorld.Instance?.Record?.CombatStyle ?? default(CombatStyle);
 			if (style.Any(CombatStyle.PreTalk))
