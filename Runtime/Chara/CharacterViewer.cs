@@ -17,6 +17,11 @@ namespace Chara
 		[HideInInspector]
 		public CharacterViewerSettings EditorSetting;
 		public static CharacterViewer Instance { get; private set; }
+
+#if UNITY_EDITOR
+		/// <summary>Editor hook (viewers package): the text shown for a preset name or one of its '/' categories. Null keeps the Japanese.</summary>
+		public static Func<string, string> PresetLabel;
+#endif
 		public bool IsReloading { get; private set; }
 		public int CharaViewWaitTime { get; set; }
 
@@ -174,7 +179,12 @@ namespace Chara
 			string[] dressNames = new string[CharacterViewerSettings.DressDict.Keys.Count];
 			CharacterViewerSettings.DressDict.Keys.CopyTo(dressNames, 0);
 			List<IMenuElement> menuItems = new List<IMenuElement>();
+#if UNITY_EDITOR
+			// Viewer addition: preset names drawn in English, as in the dumper's character picker.
+			menuItems.Add(new MenuSelectBox("プリセット", AssetTable.PresetNames, LoadPreset).Translated(PresetLabel));
+#else
 			menuItems.Add(new MenuSelectBox("プリセット", AssetTable.PresetNames, LoadPreset));
+#endif
 			menuItems.Add(new MenuCheckBox("AOCタイプ", EditorSetting.AocType, i =>
 			{
 				EditorSetting.AocType = i;

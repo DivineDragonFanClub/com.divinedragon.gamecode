@@ -102,6 +102,28 @@ namespace Viewer
 			}
 		}
 
+#if UNITY_EDITOR
+		/// <summary>Viewer addition: draws the choices under this box through <paramref name="translate"/>; the box's own name stays as it is.</summary>
+		internal MenuSelectBox Translated(Func<string, string> translate)
+		{
+			if (translate == null)
+				return this;
+			TranslateItems(translate);
+			string own = Name;
+			Translate = text => text == own ? text : translate(text);
+			return this;
+		}
+
+		private void TranslateItems(Func<string, string> translate)
+		{
+			foreach (IMenuElement item in Items)
+			{
+				item.Translate = translate;
+				(item as MenuSelectBox)?.TranslateItems(translate);
+			}
+		}
+#endif
+
 		public override bool Left()
 		{
 			return true;

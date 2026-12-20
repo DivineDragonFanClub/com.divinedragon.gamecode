@@ -207,7 +207,11 @@ namespace Viewer
 						Scroll = new UnityEngine.Vector2(0f, maxY);
 					}
 				}
+#if UNITY_EDITOR
+			}, Shown(Name));
+#else
 			}, Name);
+#endif
 		}
 
 #if UNITY_EDITOR
@@ -216,6 +220,11 @@ namespace Viewer
 
 		/// <summary>Editor hook (viewers package): the mouse moved a slider row of the open menu to this value.</summary>
 		internal static event System.Action<IMenuElement, int, float> SliderMoved;
+
+		/// <summary>Viewer addition: turns a name into the text drawn for it (English preset names); the names themselves stay as the game's.</summary>
+		internal System.Func<string, string> Translate { get; set; }
+
+		private string Shown(string text) => Translate != null && !string.IsNullOrEmpty(text) ? Translate(text) : text;
 #endif
 
 		private void DrawWindowImpl(bool isForcus, GUILayout.ScrollViewScope svs, int windowWidth, out float wihdowTop, out float windowBottom)
@@ -262,7 +271,11 @@ namespace Viewer
 					bool selected = isForcus && index == Select;
 					if ((int)DispType == 1)
 					{
+#if UNITY_EDITOR
+						GUILayout.Label(Items[index].Shown(Items[index].Name), selected ? textAreaStyle : labelStyle, GUILayout.Width((float)contentWidth));
+#else
 						GUILayout.Label(Items[index].Name, selected ? textAreaStyle : labelStyle, GUILayout.Width((float)contentWidth));
+#endif
 					}
 					else
 					{
@@ -316,6 +329,9 @@ namespace Viewer
 										string[] parts = value.Split('/');
 										value = parts[parts.Length - 1];
 									}
+#if UNITY_EDITOR
+									value = Items[index].Shown(value);
+#endif
 
 									GUILayout.Label(Items[index].Name, labelStyle, GUILayout.Width(nameWidth));
 									GUI.color = Items[index].FontColor;
