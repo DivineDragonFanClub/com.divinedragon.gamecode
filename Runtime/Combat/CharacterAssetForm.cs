@@ -27,6 +27,9 @@ namespace Combat
 		// the slot so Undo, scene reloads and the selector use the same choices.
 		[HideInInspector] public bool ViewerConditionsSet;
 		[HideInInspector] public string[] ViewerConditions;
+		// An Emblem's native weapon and an explicit unarmed choice both have no item index.
+		[HideInInspector] public string ViewerGodId;
+		[HideInInspector] public bool ViewerWeaponOverride;
 #endif
 		public bool InitialInvisibility { get; private set; }
 		public bool IsDone { get; private set; }

@@ -1285,6 +1285,9 @@ namespace App
 		}
 
 #if UNITY_EDITOR
+		private static GodData GodAtEngageStart(GodData god) =>
+			god.ChangeData?.Length == 2 ? god.MainData ?? god : god;
+
 		/// <summary>Count rules affected by each additional key, without touching the live query.</summary>
 		public static Dictionary<string, int> InspectConditions(Modes mode, PersonData person, JobData job,
 			ItemData equipped, string[] extras, out string[] automatic)
@@ -1295,7 +1298,53 @@ namespace App
 			flags.Add(equipped);
 			automatic = flags.Snapshot();
 			flags.Add(extras);
+			return CountConditionChanges(mode, flags);
+		}
 
+		/// <summary>Inspect the Emblem's own flags, including the variant supplied by the viewer.</summary>
+		public static Dictionary<string, int> InspectGodConditions(Modes mode, GodData god, string[] extras,
+			out string[] automatic, bool isDarkness = false, string variant = null)
+		{
+			if (god == null)
+			{
+				automatic = Array.Empty<string>();
+				return new Dictionary<string, int>();
+			}
+
+			const string start = "エンゲージ開始";
+			var flags = new ConditionFlags();
+			flags.Clear();
+			flags.Add(variant);
+			bool starting = extras != null && Array.IndexOf(extras, start) >= 0;
+			flags.Add(States.None, starting ? GodAtEngageStart(god) : god, isDarkness);
+			automatic = flags.Snapshot();
+
+			// Result.Setup applies extra keys before deriving the Emblem's flags.
+			flags.Clear();
+			flags.Add(extras);
+			flags.Add(variant);
+			flags.Add(States.None, god, isDarkness);
+			var changes = CountConditionChanges(mode, flags);
+
+			// For a paired Emblem, Engage start can switch the entire identity.
+			if (!flags.Test(start) && GodAtEngageStart(god) != god)
+			{
+				var paired = new ConditionFlags();
+				paired.Clear();
+				paired.Add(extras);
+				paired.Add(variant);
+				paired.Add(start);
+				paired.Add(States.None, god, isDarkness);
+				int count = 0;
+				foreach (var row in s_SearchLists[(int)mode])
+					if (row.m_ConditionIndexes.Test(flags) != row.m_ConditionIndexes.Test(paired)) count++;
+				changes[start] = count;
+			}
+			return changes;
+		}
+
+		private static Dictionary<string, int> CountConditionChanges(Modes mode, ConditionFlags flags)
+		{
 			var changes = new Dictionary<string, int>();
 			var keys = new HashSet<string>();
 			foreach (var row in s_SearchLists[(int)mode])
