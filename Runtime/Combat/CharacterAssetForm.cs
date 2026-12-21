@@ -22,6 +22,8 @@ namespace Combat
 		public int ViewerJobIndex;
 		[HideInInspector]
 		public int ViewerWeaponIndex;
+		[HideInInspector]
+		public ViewerAnimSet ViewerAnimations;
 		public bool InitialInvisibility { get; private set; }
 		public bool IsDone { get; private set; }
 
