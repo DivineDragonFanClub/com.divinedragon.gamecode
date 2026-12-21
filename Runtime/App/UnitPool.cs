@@ -49,6 +49,10 @@ namespace App
 
 		public static Unit GetHero(bool considerRelay = false)
 		{
+#if UNITY_EDITOR
+			// Edit-mode AssetTable lookups can run before any in-game forces exist.
+			if (s_Forces == null) return null;
+#endif
 			if (considerRelay && Relay.IsValid())
 			{
 				Unit relay = null;

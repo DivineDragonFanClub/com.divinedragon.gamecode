@@ -22,6 +22,12 @@ namespace Combat
 		public int ViewerJobIndex;
 		[HideInInspector]
 		public int ViewerWeaponIndex;
+#if UNITY_EDITOR
+		// Extra AssetTable keys cannot be recovered from a model name. Keep them with
+		// the slot so Undo, scene reloads and the selector use the same choices.
+		[HideInInspector] public bool ViewerConditionsSet;
+		[HideInInspector] public string[] ViewerConditions;
+#endif
 		public bool InitialInvisibility { get; private set; }
 		public bool IsDone { get; private set; }
 

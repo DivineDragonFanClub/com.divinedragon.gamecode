@@ -206,6 +206,23 @@ namespace App
 				}
 			}
 
+#if UNITY_EDITOR
+			public string[] Snapshot() => m_Keys.ToArray();
+
+			// Used only on the editor's private flags. The compiled rule reads the positive
+			// bit and its inverse, so this also detects a rule disabled by an extra key.
+			public bool TestWithExtra(ConditionIndexes rule, string key)
+			{
+				int index = s_ConditionIndexes[key];
+				m_Bits[index] = true;
+				m_Bits[index + BitCount] = false;
+				bool matches = rule.Test(this);
+				m_Bits[index] = false;
+				m_Bits[index + BitCount] = true;
+				return matches;
+			}
+#endif
+
 			public void Add(ItemData item)
 			{
 				if (item == null || item.Index == 0)
@@ -568,6 +585,10 @@ namespace App
 
 		public class Result : IDisposable
 		{
+#if UNITY_EDITOR
+			// A preview can follow the same matching rows, in order, before placeholder substitution.
+			public Action<AssetTable> OnRowApplied { get; set; }
+#endif
 			public string Pid { get; private set; }
 			public string Jid { get; private set; }
 			public string BodyModel { get; private set; }
@@ -847,6 +868,9 @@ namespace App
 
 			private void Commit(AssetTable data)
 			{
+#if UNITY_EDITOR
+				OnRowApplied?.Invoke(data);
+#endif
 				string voiceID = null;
 				string footstepID = null;
 				string materialID = null;
@@ -1259,6 +1283,47 @@ namespace App
 				return s_PresetNames.ToArray();
 			}
 		}
+
+#if UNITY_EDITOR
+		/// <summary>Count rules affected by each additional key, without touching the live query.</summary>
+		public static Dictionary<string, int> InspectConditions(Modes mode, PersonData person, JobData job,
+			ItemData equipped, string[] extras, out string[] automatic)
+		{
+			var flags = new ConditionFlags();
+			flags.Clear();
+			flags.Add(person, job, person == null ? Force.Type.Empty : person.AssetForce);
+			flags.Add(equipped);
+			automatic = flags.Snapshot();
+			flags.Add(extras);
+
+			var changes = new Dictionary<string, int>();
+			var keys = new HashSet<string>();
+			foreach (var row in s_SearchLists[(int)mode])
+			{
+				if (row.Conditions == null) continue;
+				keys.Clear();
+				foreach (var group in row.Conditions)
+				{
+					foreach (string part in group.Split('|'))
+					{
+						string key = part.Trim();
+						if (key.StartsWith("!")) key = key.Substring(1);
+						if (key.Length != 0) keys.Add(key);
+					}
+				}
+
+				bool matches = row.m_ConditionIndexes.Test(flags);
+				foreach (string key in keys)
+				{
+					changes.TryGetValue(key, out int count);
+					if (!flags.Test(key) && flags.TestWithExtra(row.m_ConditionIndexes, key) != matches)
+						count++;
+					changes[key] = count;
+				}
+			}
+			return changes;
+		}
+#endif
 
 		public static void Load()
 		{
