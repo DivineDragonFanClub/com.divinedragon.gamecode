@@ -209,6 +209,13 @@ namespace App
 #if UNITY_EDITOR
 			public string[] Snapshot() => m_Keys.ToArray();
 
+			// Apply the unit edit before the person supplies its defaults, as in Setup(Unit).
+			public void AddViewerEdit(PersonData person, UnitEdit edit)
+			{
+				if (person != null && edit != null && edit.IsEnable())
+					AddGender(Unit.GetGender(edit, person), Unit.GetDressGender(edit, person));
+			}
+
 			// Used only on the editor's private flags. The compiled rule reads the positive
 			// bit and its inverse, so this also detects a rule disabled by an extra key.
 			public bool TestWithExtra(ConditionIndexes rule, string key)
@@ -588,6 +595,7 @@ namespace App
 #if UNITY_EDITOR
 			// A preview can follow the same matching rows, in order, before placeholder substitution.
 			public Action<AssetTable> OnRowApplied { get; set; }
+			public UnitEdit ViewerEdit { get; set; }
 #endif
 			public string Pid { get; private set; }
 			public string Jid { get; private set; }
@@ -777,6 +785,9 @@ namespace App
 				Clear();
 				ConditionFlags flags = s_ConditionFlags;
 				Force.Type force = person == null ? Force.Type.Empty : person.AssetForce;
+#if UNITY_EDITOR
+				flags.AddViewerEdit(person, ViewerEdit);
+#endif
 				flags.Add(person, job, force);
 				s_ConditionFlags.Add(equipped);
 				s_ConditionFlags.Add(conditions);
@@ -1288,12 +1299,29 @@ namespace App
 		private static GodData GodAtEngageStart(GodData god) =>
 			god.ChangeData?.Length == 2 ? god.MainData ?? god : god;
 
-		/// <summary>Count rules affected by each additional key, without touching the live query.</summary>
-		public static Dictionary<string, int> InspectConditions(Modes mode, PersonData person, JobData job,
-			ItemData equipped, string[] extras, out string[] automatic)
+		// The collapsed viewer summary needs the same automatic key as the picker,
+		// without comparing every AssetTable rule or touching the live lookup.
+		public static string ViewerGenderKey(PersonData person, UnitEdit edit, GodData god, string[] extras)
 		{
 			var flags = new ConditionFlags();
 			flags.Clear();
+			if (god != null)
+				flags.AddGender(extras != null && Array.IndexOf(extras, "エンゲージ開始") >= 0 ? GodAtEngageStart(god) : god);
+			else if (person != null)
+			{
+				flags.AddViewerEdit(person, edit);
+				flags.AddGender(person);
+			}
+			return flags.Test("女性") ? "女性" : flags.Test("男性") ? "男性" : null;
+		}
+
+		/// <summary>Count rules affected by each additional key, without touching the live query.</summary>
+		public static Dictionary<string, int> InspectConditions(Modes mode, PersonData person, JobData job,
+			ItemData equipped, string[] extras, out string[] automatic, UnitEdit viewerEdit = null)
+		{
+			var flags = new ConditionFlags();
+			flags.Clear();
+			flags.AddViewerEdit(person, viewerEdit);
 			flags.Add(person, job, person == null ? Force.Type.Empty : person.AssetForce);
 			flags.Add(equipped);
 			automatic = flags.Snapshot();

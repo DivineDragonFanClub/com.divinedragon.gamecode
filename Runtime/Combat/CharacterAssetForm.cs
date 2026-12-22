@@ -30,6 +30,8 @@ namespace Combat
 		// An Emblem's native weapon and an explicit unarmed choice both have no item index.
 		[HideInInspector] public string ViewerGodId;
 		[HideInInspector] public bool ViewerWeaponOverride;
+		// Both hero appearances share the same person index. None preserves older scenes.
+		[HideInInspector] public Gender ViewerHeroGender;
 #endif
 		public bool InitialInvisibility { get; private set; }
 		public bool IsDone { get; private set; }
