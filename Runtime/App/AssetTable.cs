@@ -206,6 +206,30 @@ namespace App
 				}
 			}
 
+#if UNITY_EDITOR
+			public string[] Snapshot() => m_Keys.ToArray();
+
+			// Apply the unit edit before the person supplies its defaults, as in Setup(Unit).
+			public void AddViewerEdit(PersonData person, UnitEdit edit)
+			{
+				if (person != null && edit != null && edit.IsEnable())
+					AddGender(Unit.GetGender(edit, person), Unit.GetDressGender(edit, person));
+			}
+
+			// Used only on the editor's private flags. The compiled rule reads the positive
+			// bit and its inverse, so this also detects a rule disabled by an extra key.
+			public bool TestWithExtra(ConditionIndexes rule, string key)
+			{
+				int index = s_ConditionIndexes[key];
+				m_Bits[index] = true;
+				m_Bits[index + BitCount] = false;
+				bool matches = rule.Test(this);
+				m_Bits[index] = false;
+				m_Bits[index + BitCount] = true;
+				return matches;
+			}
+#endif
+
 			public void Add(ItemData item)
 			{
 				if (item == null || item.Index == 0)
@@ -568,6 +592,11 @@ namespace App
 
 		public class Result : IDisposable
 		{
+#if UNITY_EDITOR
+			// A preview can follow the same matching rows, in order, before placeholder substitution.
+			public Action<AssetTable> OnRowApplied { get; set; }
+			public UnitEdit ViewerEdit { get; set; }
+#endif
 			public string Pid { get; private set; }
 			public string Jid { get; private set; }
 			public string BodyModel { get; private set; }
@@ -756,6 +785,9 @@ namespace App
 				Clear();
 				ConditionFlags flags = s_ConditionFlags;
 				Force.Type force = person == null ? Force.Type.Empty : person.AssetForce;
+#if UNITY_EDITOR
+				flags.AddViewerEdit(person, ViewerEdit);
+#endif
 				flags.Add(person, job, force);
 				s_ConditionFlags.Add(equipped);
 				s_ConditionFlags.Add(conditions);
@@ -847,6 +879,9 @@ namespace App
 
 			private void Commit(AssetTable data)
 			{
+#if UNITY_EDITOR
+				OnRowApplied?.Invoke(data);
+#endif
 				string voiceID = null;
 				string footstepID = null;
 				string materialID = null;
@@ -1259,6 +1294,113 @@ namespace App
 				return s_PresetNames.ToArray();
 			}
 		}
+
+#if UNITY_EDITOR
+		private static GodData GodAtEngageStart(GodData god) =>
+			god.ChangeData?.Length == 2 ? god.MainData ?? god : god;
+
+		// The collapsed viewer summary needs the same automatic key as the picker,
+		// without comparing every AssetTable rule or touching the live lookup.
+		public static string ViewerGenderKey(PersonData person, UnitEdit edit, GodData god, string[] extras)
+		{
+			var flags = new ConditionFlags();
+			flags.Clear();
+			if (god != null)
+				flags.AddGender(extras != null && Array.IndexOf(extras, "エンゲージ開始") >= 0 ? GodAtEngageStart(god) : god);
+			else if (person != null)
+			{
+				flags.AddViewerEdit(person, edit);
+				flags.AddGender(person);
+			}
+			return flags.Test("女性") ? "女性" : flags.Test("男性") ? "男性" : null;
+		}
+
+		/// <summary>Count rules affected by each additional key, without touching the live query.</summary>
+		public static Dictionary<string, int> InspectConditions(Modes mode, PersonData person, JobData job,
+			ItemData equipped, string[] extras, out string[] automatic, UnitEdit viewerEdit = null)
+		{
+			var flags = new ConditionFlags();
+			flags.Clear();
+			flags.AddViewerEdit(person, viewerEdit);
+			flags.Add(person, job, person == null ? Force.Type.Empty : person.AssetForce);
+			flags.Add(equipped);
+			automatic = flags.Snapshot();
+			flags.Add(extras);
+			return CountConditionChanges(mode, flags);
+		}
+
+		/// <summary>Inspect the Emblem's own flags, including the variant supplied by the viewer.</summary>
+		public static Dictionary<string, int> InspectGodConditions(Modes mode, GodData god, string[] extras,
+			out string[] automatic, bool isDarkness = false, string variant = null)
+		{
+			if (god == null)
+			{
+				automatic = Array.Empty<string>();
+				return new Dictionary<string, int>();
+			}
+
+			const string start = "エンゲージ開始";
+			var flags = new ConditionFlags();
+			flags.Clear();
+			flags.Add(variant);
+			bool starting = extras != null && Array.IndexOf(extras, start) >= 0;
+			flags.Add(States.None, starting ? GodAtEngageStart(god) : god, isDarkness);
+			automatic = flags.Snapshot();
+
+			// Result.Setup applies extra keys before deriving the Emblem's flags.
+			flags.Clear();
+			flags.Add(extras);
+			flags.Add(variant);
+			flags.Add(States.None, god, isDarkness);
+			var changes = CountConditionChanges(mode, flags);
+
+			// For a paired Emblem, Engage start can switch the entire identity.
+			if (!flags.Test(start) && GodAtEngageStart(god) != god)
+			{
+				var paired = new ConditionFlags();
+				paired.Clear();
+				paired.Add(extras);
+				paired.Add(variant);
+				paired.Add(start);
+				paired.Add(States.None, god, isDarkness);
+				int count = 0;
+				foreach (var row in s_SearchLists[(int)mode])
+					if (row.m_ConditionIndexes.Test(flags) != row.m_ConditionIndexes.Test(paired)) count++;
+				changes[start] = count;
+			}
+			return changes;
+		}
+
+		private static Dictionary<string, int> CountConditionChanges(Modes mode, ConditionFlags flags)
+		{
+			var changes = new Dictionary<string, int>();
+			var keys = new HashSet<string>();
+			foreach (var row in s_SearchLists[(int)mode])
+			{
+				if (row.Conditions == null) continue;
+				keys.Clear();
+				foreach (var group in row.Conditions)
+				{
+					foreach (string part in group.Split('|'))
+					{
+						string key = part.Trim();
+						if (key.StartsWith("!")) key = key.Substring(1);
+						if (key.Length != 0) keys.Add(key);
+					}
+				}
+
+				bool matches = row.m_ConditionIndexes.Test(flags);
+				foreach (string key in keys)
+				{
+					changes.TryGetValue(key, out int count);
+					if (!flags.Test(key) && flags.TestWithExtra(row.m_ConditionIndexes, key) != matches)
+						count++;
+					changes[key] = count;
+				}
+			}
+			return changes;
+		}
+#endif
 
 		public static void Load()
 		{
