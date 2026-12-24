@@ -9,21 +9,30 @@ namespace nn.hid
 		public const int StateCountMax = 16;
 
 		[PreserveSig]
-		public static void Initialize(){}		[PreserveSig]
-		public static void SetSupportedStyleSet(NpadStyle npadStyle){}		public static void SetSupportedIdType(NpadId[] npadIds)
-{}
-[PreserveSig]
+		public static void Initialize() {}
+
+		[PreserveSig]
+		public static void SetSupportedStyleSet(NpadStyle npadStyle) {}
+
+		[PreserveSig]
+		public static void SetSupportedIdType(NpadId[] npadIds) {}
+
+		[PreserveSig]
 		public static NpadStyle GetStyleSet(NpadId npadId)
-#if UNITY_EDITOR
-{return NpadStyle.FullKey;}
-
+		{
+#if UNITY_EDITOR || !UNITY_SWITCH
+			return NpadStyle.FullKey;
 #else
+			return default(NpadStyle);
 #endif
-public static void GetState(ref NpadState pOutValue, NpadId npadId, NpadStyle npadStyle)
-#if UNITY_EDITOR
-{ NpadDesktopInput.Read(ref pOutValue); }
+		}
 
-#else
+		[PreserveSig]
+		public static void GetState(ref NpadState pOutValue, NpadId npadId, NpadStyle npadStyle)
+		{
+#if UNITY_EDITOR || !UNITY_SWITCH
+			NpadDesktopInput.Read(ref pOutValue);
 #endif
-}
+		}
+	}
 }

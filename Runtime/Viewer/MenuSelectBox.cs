@@ -102,7 +102,7 @@ namespace Viewer
 			}
 		}
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 		/// <summary>Viewer addition: draws the choices under this box through <paramref name="translate"/>; the box's own name stays as it is.</summary>
 		internal MenuSelectBox Translated(Func<string, string> translate)
 		{

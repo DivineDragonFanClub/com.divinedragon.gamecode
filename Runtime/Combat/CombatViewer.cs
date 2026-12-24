@@ -159,7 +159,7 @@ namespace Combat
 		{
 			if (SingletonMonoBehaviour<Framework>.Instance == null)
 			{
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 				if (CreateFramework != null)
 				{
 					CreateFramework();
@@ -178,7 +178,7 @@ namespace Combat
 
 			// Sound runs on the no-op Wwise layer, but combat code still calls into SoundManager, which needs Init.
 			// SoundManager sits on the Framework prefab and is not bound yet when Framework.Awake runs.
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			SoundManager soundManager = SingletonMonoBehaviour<SoundManager>.Instance ?? FindObjectOfType<SoundManager>();
 			if (soundManager != null && !soundManager.IsInitialized)
 			{
@@ -206,7 +206,7 @@ namespace Combat
 			// Database.Completed would also run Completed on the ~110 tables the viewers never load.
 			typeof(Database).GetField("s_Completed", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)?.SetValue(null, true);
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			if (SingletonMonoBehaviour<PublicObject>.Instance == null && CreatePublicObject != null)
 			{
 				CreatePublicObject();
@@ -278,7 +278,7 @@ namespace Combat
 			floor.transform.localScale = new Vector3(10f, 1f, 10f);
 		}
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 		/// <summary>
 		/// Editor extension points for the viewers package (com.divinedragon.viewers): BeforeRun runs at the start of every
 		/// fight (map loading), ViewerUIBuilt after the dev UI is rebuilt (debug overlay, map picker). Canvas may be null.
@@ -293,7 +293,7 @@ namespace Combat
 		private IEnumerator RunOnce()
 		{
 			float startTime = Time.unscaledTime;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			if (BeforeRun != null)
 			{
 				yield return BeforeRun(this);
@@ -432,7 +432,7 @@ namespace Combat
 		private void BuildViewerUI(CameraManager cameraManager)
 		{
 			Canvas canvas = SharedCanvas.Canvas;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			ViewerUIBuilt?.Invoke(this, canvas);
 #endif
 			if (canvas == null)

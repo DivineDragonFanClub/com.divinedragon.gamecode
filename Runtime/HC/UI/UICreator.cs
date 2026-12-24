@@ -190,7 +190,7 @@ namespace HC.UI
 			Text text = go.AddComponent<Text>();
 			text.text = defaultLabel;
 			SetDefaultTextValues(text);
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			// Viewer: the game's text widgets carry no font (CreateButton assigns one, CreateText does not), so the
 			// SharedCanvas slider labels would be blank. Use the same builtin font as the buttons.
 			if (text.font == null && s_StandardResources != null)

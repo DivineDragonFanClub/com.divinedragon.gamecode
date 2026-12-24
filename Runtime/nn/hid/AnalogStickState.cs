@@ -7,16 +7,16 @@ namespace nn.hid
 		public int x;
 		public int y;
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 #else
 #endif
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 #else
 #endif
 
 		public void Clear()
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 {x = 0; y = 0;}
 #else
 {}

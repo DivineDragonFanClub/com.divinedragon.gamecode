@@ -207,14 +207,14 @@ namespace Viewer
 						Scroll = new UnityEngine.Vector2(0f, maxY);
 					}
 				}
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			}, Shown(Name));
 #else
 			}, Name);
 #endif
 		}
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 		/// <summary>Editor hook (viewers package): an item row of the open menu was laid out at this rect (mouse control).</summary>
 		internal static event System.Action<IMenuElement, int, Rect> ItemDrawn;
 
@@ -271,7 +271,7 @@ namespace Viewer
 					bool selected = isForcus && index == Select;
 					if ((int)DispType == 1)
 					{
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 						GUILayout.Label(Items[index].Shown(Items[index].Name), selected ? textAreaStyle : labelStyle, GUILayout.Width((float)contentWidth));
 #else
 						GUILayout.Label(Items[index].Name, selected ? textAreaStyle : labelStyle, GUILayout.Width((float)contentWidth));
@@ -307,7 +307,7 @@ namespace Viewer
 
 									GUILayout.Label(string.Format("{0}:{1}", Items[index].Name, Items[index].Value), selected ? textAreaStyle : labelStyle, GUILayout.Width(width));
 									GUI.color = Color.white;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 									float shown = float.Parse(Items[index].Value);
 									float moved = GUILayout.HorizontalSlider(shown, Items[index].SliderMin, Items[index].SliderMax, GUILayout.Width(width));
 									if (moved != shown)
@@ -329,7 +329,7 @@ namespace Viewer
 										string[] parts = value.Split('/');
 										value = parts[parts.Length - 1];
 									}
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 									value = Items[index].Shown(value);
 #endif
 
@@ -348,7 +348,7 @@ namespace Viewer
 						}
 					}
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 					ItemDrawn?.Invoke(this, index, GUILayoutUtility.GetLastRect());
 #endif
 					if (index <= Select)

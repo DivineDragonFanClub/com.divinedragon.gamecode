@@ -237,7 +237,7 @@ namespace Chara
 		public void LoadPreset()
 		{
 			App.AssetTable assetTable = App.StructData<App.AssetTable>.TryGet(PresetName);
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			// Viewer: Initialize's dev default "個人_リュール女" is not a preset in the shipped table; Validate then
 			// falls back to "個人/リュール女" and loads that.
 			if (assetTable == null)

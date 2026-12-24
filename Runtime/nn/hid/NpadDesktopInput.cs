@@ -14,7 +14,7 @@
 //   WASD                  left stick       -
 //   I J K L               right stick      -
 //   F / G                 stick clicks     8 / 9
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 using UnityEngine;
 
 namespace nn.hid

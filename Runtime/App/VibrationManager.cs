@@ -84,7 +84,7 @@ namespace App
 		public VibrationManager()
 		{
 			m_vibrationFileDictionary.Clear();
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			// Viewer: the Switch rumble files (StreamingAssets/Vibration/*.bnvib) are not part of the project.
 			string folder = Ut.GetStreamingAssetsPath() + "/Vibration";
 			string[] files = System.IO.Directory.Exists(folder) ? System.IO.Directory.GetFiles(folder, "*.bnvib") : new string[0];

@@ -498,7 +498,7 @@ namespace Combat
 
 			anims[2] |= (PreloadAnims)0xc01c0000UL;
 			anims[3] |= (PreloadAnims)0xc01c0000UL;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			// Viewer: the endless fight rolls random attacks (CharacterConfig.MakePhaseD) once it runs, so the two seed
 			// phases do not tell which clips are needed. Preload every clip of both masters, otherwise the states that
 			// were masked out keep the Nul0AM template clips (no animation events, the attack never hits).

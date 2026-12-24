@@ -481,7 +481,7 @@ namespace App
 		private void Start()
 		{
 			if (CanDitherAlpha()
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 				&& Application.isPlaying
 #endif
 			)

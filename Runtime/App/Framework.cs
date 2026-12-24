@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 // Viewer adaptation of App.Framework (decomp: Assembly-CSharp/App/Framework.cs).
 // Every member keeps the shipped signature so the Framework prefab extracted from the game binds to it.
 // What changed, and why:

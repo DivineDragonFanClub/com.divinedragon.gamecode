@@ -206,7 +206,7 @@ namespace Combat
 
 		public SharedCanvas()
 		{
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			m_bShown = new EditorPrefs_Bool("Iron19.SharedCanvasShown", true); // viewer: shown by default (game: false)
 #else
 			m_bShown = new EditorPrefs_Bool("Iron19.SharedCanvasShown", false);

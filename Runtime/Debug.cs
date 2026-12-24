@@ -6,7 +6,7 @@ using UnityEngine;
 public class Debug
 {
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 	public static void LogWarning(object message) { UnityEngine.Debug.LogWarning(message); }
 	public static void Log(object message) { UnityEngine.Debug.Log(message); }
 	public static void Log(object message, UnityEngine.Object context) { UnityEngine.Debug.Log(message, context); }

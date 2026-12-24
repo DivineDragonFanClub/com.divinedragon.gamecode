@@ -82,7 +82,7 @@ namespace App
 		private AudioDevice.AudioDeviceName m_outputDeviceIndex;
 		private SoundSystem.ISoundParam Param { get; set; }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 		/// <summary>Viewer addition: true once Init created the Wwise wrappers (GameSound.Initialize).</summary>
 		public bool IsInitialized { get { return Param != null; } }
 #endif

@@ -236,7 +236,7 @@ namespace App
 			public override Result Execute(ProcInst inst)
 			{
 				Layer layer = GetLayer();
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 				// Viewer diagnostic: which sequence fades the screen (the viewer has no map scene to fade back in).
 				UnityEngine.Debug.Log("[CombatViewer] Fade " + (m_IsIn ? "in" : "out") + " on " + layer + " requested by " + (inst != null ? inst.GetType().FullName + " '" + inst.Name + "'" : "null"));
 #endif

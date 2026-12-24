@@ -117,7 +117,7 @@ namespace Combat
 		public static bool Setup(CharacterAsset asset)
 		{
 			GameObject instanceAsGo = asset.InstanceAsGo;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			// Viewer: an asset that is not extracted has no instance; the game always has every bundle.
 			if (instanceAsGo == null)
 			{

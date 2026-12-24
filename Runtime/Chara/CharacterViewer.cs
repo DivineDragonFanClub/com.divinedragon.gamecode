@@ -18,7 +18,7 @@ namespace Chara
 		public CharacterViewerSettings EditorSetting;
 		public static CharacterViewer Instance { get; private set; }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 		/// <summary>Editor hook (viewers package): the text shown for a preset name or one of its '/' categories. Null keeps the Japanese.</summary>
 		public static Func<string, string> PresetLabel;
 #endif
@@ -76,7 +76,7 @@ namespace Chara
 
 		private void Start()
 		{
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			// Viewer addition: in the game the Framework and the data tables are already up when this scene loads.
 			StartCoroutine(BootThenInitialize());
 #else
@@ -85,7 +85,7 @@ namespace Chara
 			Instance = this;
 		}
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 		private IEnumerator BootThenInitialize()
 		{
 			yield return Combat.CombatViewer.BootFrameworkAndData();
@@ -105,7 +105,7 @@ namespace Chara
 				yield return null;
 			}
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			// Viewer addition: BootFrameworkAndData already built a PublicObject holding only what the viewers use.
 #else
 			App.PublicObject.LoadAsync();
@@ -179,7 +179,7 @@ namespace Chara
 			string[] dressNames = new string[CharacterViewerSettings.DressDict.Keys.Count];
 			CharacterViewerSettings.DressDict.Keys.CopyTo(dressNames, 0);
 			List<IMenuElement> menuItems = new List<IMenuElement>();
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			// Viewer addition: preset names drawn in English, as in the dumper's character picker.
 			menuItems.Add(new MenuSelectBox("プリセット", AssetTable.PresetNames, LoadPreset).Translated(PresetLabel));
 #else
@@ -728,7 +728,7 @@ namespace Chara
 
 		private void AfterReload()
 		{
-#if UNITY_EDITOR
+#if UNITY_EDITOR || !UNITY_SWITCH
 			// Viewer addition: hide the DecalOcclusion volumes the game's render pipeline never draws.
 			Combat.CombatViewer.HideUndrawableRenderers(m_Builder.gameObject);
 #endif
